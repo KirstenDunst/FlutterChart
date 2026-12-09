@@ -66,9 +66,9 @@ class LinearPercentIndicator extends StatefulWidget {
     this.addAutomaticKeepAlive = true,
     this.animationBehavior = AnimationBehavior.normal,
   }) : super(key: key) {
-    if (percentModel.percent < 0.0 || percentModel.percent > 1.0) {
-      throw Exception('Percent value must be a double between 0.0 and 1.0');
-    }
+    //越界值直接断言提示，不做运行时抛异常（避免宿主页面直接崩溃），绘制侧按范围内取值
+    assert(percentModel.percent >= 0.0 && percentModel.percent <= 1.0,
+        'Percent value must be a double between 0.0 and 1.0');
   }
 
   @override
@@ -179,8 +179,9 @@ class _LinearPercentIndicatorState extends State<LinearPercentIndicator>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final progressPercent = _percent.clamp(0.0, 1.0);
     final percentPositionedHorizontal =
-        _containerWidth * _percent - _indicatorWidth / 3;
+        _containerWidth * progressPercent - _indicatorWidth / 3;
     var containerWidget = SizedBox(
       width: widget.width ?? double.infinity,
       height: widget.lineHeight,
@@ -191,7 +192,7 @@ class _LinearPercentIndicatorState extends State<LinearPercentIndicator>
             key: _containerKey,
             painter: LinearPainter(
               isRTL: widget.isRTL,
-              progress: _percent,
+              progress: progressPercent,
               progressModel: widget.progressGradient,
               backgroundModel: widget.backgroundGradient,
               strokeCap: widget.strokeCap,

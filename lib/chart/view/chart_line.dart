@@ -113,7 +113,7 @@ class ChartLineState extends State<ChartLine>
         xDialValues: widget.xDialValues,
         xSectionBeans: widget.xSectionBeans,
         ySectionBeans: widget.ySectionBeans,
-        pointSet: widget.touchSet?.pointSet ?? CellPointSet.normal,
+        pointSet: _buildTouchPointSet(),
         paintEnd: widget.paintEnd)
       ..baseBean = widget.baseBean ?? BaseBean(yDialValues: []);
     _painter = painter;
@@ -158,6 +158,26 @@ class ChartLineState extends State<ChartLine>
             : null,
       );
     }
+  }
+
+  //触摸点的辅助线设置取自[touchSet.hintEdgeInset]，未设置则使用[pointSet]自身配置
+  CellPointSet _buildTouchPointSet() {
+    var set = widget.touchSet?.pointSet ?? CellPointSet.normal;
+    var hintEdgeInset = widget.touchSet?.hintEdgeInset ?? HintEdgeInset.none;
+    if (identical(hintEdgeInset, HintEdgeInset.none)) {
+      return set;
+    }
+    return CellPointSet(
+      pointType: set.pointType,
+      pointSize: set.pointSize,
+      pointRadius: set.pointRadius,
+      pointShaderColors: set.pointShaderColors,
+      placehoderImage: set.placehoderImage,
+      placeImageSize: set.placeImageSize,
+      centerPointOffset: set.centerPointOffset,
+      centerPointOffsetLineColor: set.centerPointOffsetLineColor,
+      hintEdgeInset: hintEdgeInset,
+    );
   }
 
   void _dealTouchPoint(ChartLinePainter painter, Offset touchOffset) {

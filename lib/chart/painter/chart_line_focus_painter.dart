@@ -91,12 +91,9 @@ class ChartLineFocusPainter extends BasePainter {
   void _init(Size size) {
     _points = <double, TouchModel>{};
     _tagPoints = <String, TagModel>{};
-    try {
-      _isPositiveSequence =
-          baseBean.yDialValues.first.yValue > baseBean.yDialValues.last.yValue;
-    } catch (e) {
-      _isPositiveSequence = true;
-    }
+    //y轴刻度为空时按正序处理，避免依赖异常做流程控制
+    _isPositiveSequence = baseBean.yDialValues.isEmpty ||
+        baseBean.yDialValues.first.yValue >= baseBean.yDialValues.last.yValue;
     _initBorder(size);
   }
 
@@ -135,11 +132,12 @@ class ChartLineFocusPainter extends BasePainter {
         path = Path();
     var shaderModel = bean.lineShader;
     var shaderIsContentFill = bean.lineShader?.shaderIsContentFill ?? true;
-    //基准线距离x轴的高度
+    //基准线距离x轴的高度(yAdmissSecValue内部已处理 yMin==yMax 的除零)
     var baseLineYHeight = shaderModel?.baseLineY == null
-        ? 0
-        : ((shaderModel!.baseLineY! - baseBean.yMin) /
-            (baseBean.yMax - baseBean.yMin) *
+        ? 0.0
+        : ((shaderModel!.baseLineY!.clamp(baseBean.yMin, baseBean.yMax) -
+                baseBean.yMin) /
+            baseBean.yAdmissSecValue *
             _fixedHeight);
     //渐变上层最大值点距离顶部最小距离
     var _shadowTopSpaceMin =
@@ -479,6 +477,10 @@ class ChartLineFocusPainter extends BasePainter {
 
   DialStyleY? _getCommonDealValueRelyOn(double value) {
     DialStyleY? _tempDialStyleY;
+    //y轴刻度为空时没有可依赖的区间样式
+    if (baseBean.yDialValues.isEmpty) {
+      return null;
+    }
     if (_isPositiveSequence) {
       if (value >= baseBean.yDialValues.first.yValue) {
         _tempDialStyleY = baseBean.yDialValues.first;
@@ -624,13 +626,15 @@ class ChartLineFocusPainter extends BasePainter {
   // 绘制块状shader闭合渐变色
   void _drawBulkShader(Canvas canvas, List<ShadowSub> shadowTopPaths) {
     shadowTopPaths.forEach((sub) {
-      canvas
-        ..drawPath(
-            sub.focusPath!,
-            Paint()
-              ..shader = sub.rectGradient
-              ..isAntiAlias = true
-              ..style = PaintingStyle.fill);
+      if (sub.focusPath == null) return;
+      //注意：Paint的级联配置必须作用在同一个Paint实例上，否则drawPath会拿到未配置的默认Paint（黑色填充）
+      var paint = Paint()
+        ..isAntiAlias = true
+        ..style = PaintingStyle.fill;
+      if (sub.rectGradient != null) {
+        paint.shader = sub.rectGradient;
+      }
+      canvas.drawPath(sub.focusPath!, paint);
     });
   }
 
@@ -654,20 +658,21 @@ class ChartLineFocusPainter extends BasePainter {
       ..lineTo(_startX, topShaderHeight)
       ..close());
     shadowTopPaths.forEach((sub) {
-      canvas
-        ..drawPath(
-            sub.focusPath!,
-            Paint()
-              ..shader = LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      tileMode: TileMode.clamp,
-                      colors: topGradient.shaderColors,
-                      stops: topGradient.shadowColorsStops)
-                  .createShader(Rect.fromLTWH(_startX, topShaderHeight,
-                      _fixedWidth, baseShaderHeight - topShaderHeight))
-              ..isAntiAlias = true
-              ..style = PaintingStyle.fill);
+      if (sub.focusPath == null) return;
+      var shader = LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              tileMode: TileMode.clamp,
+              colors: topGradient.shaderColors,
+              stops: topGradient.shadowColorsStops)
+          .createShader(Rect.fromLTWH(_startX, topShaderHeight, _fixedWidth,
+              baseShaderHeight - topShaderHeight));
+      canvas.drawPath(
+          sub.focusPath!,
+          Paint()
+            ..shader = shader
+            ..isAntiAlias = true
+            ..style = PaintingStyle.fill);
     });
     canvas.restore();
     if (shadowBottomPaths != null &&
@@ -683,20 +688,21 @@ class ChartLineFocusPainter extends BasePainter {
         ..lineTo(_startX, baseShaderHeight)
         ..close());
       shadowBottomPaths.forEach((sub) {
-        canvas
-          ..drawPath(
-              sub.focusPath!,
-              Paint()
-                ..shader = LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        tileMode: TileMode.clamp,
-                        colors: bottomGradient.shaderColors,
-                        stops: bottomGradient.shadowColorsStops)
-                    .createShader(Rect.fromLTWH(_startX, baseShaderHeight,
-                        _fixedWidth, bottomShaderHeight - baseShaderHeight))
-                ..isAntiAlias = true
-                ..style = PaintingStyle.fill);
+        if (sub.focusPath == null) return;
+        var shader = LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                tileMode: TileMode.clamp,
+                colors: bottomGradient.shaderColors,
+                stops: bottomGradient.shadowColorsStops)
+            .createShader(Rect.fromLTWH(_startX, baseShaderHeight, _fixedWidth,
+                bottomShaderHeight - baseShaderHeight));
+        canvas.drawPath(
+            sub.focusPath!,
+            Paint()
+              ..shader = shader
+              ..isAntiAlias = true
+              ..style = PaintingStyle.fill);
       });
       canvas.restore();
     }

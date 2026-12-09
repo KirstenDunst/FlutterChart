@@ -11,7 +11,15 @@
         "path_drawing"
       ],
       "devDependencies": [
+        "flutter_lints",
         "flutter_test"
+      ]
+    },
+    {
+      "name": "flutter_lints",
+      "version": "5.0.0",
+      "dependencies": [
+        "lints"
       ]
     },
     {
@@ -223,6 +231,11 @@
     {
       "name": "vm_service",
       "version": "14.2.5",
+      "dependencies": []
+    },
+    {
+      "name": "lints",
+      "version": "5.1.1",
       "dependencies": []
     }
   ],

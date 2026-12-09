@@ -77,12 +77,12 @@ class ChartBarState extends State<ChartBar>
           vsync: this,
           duration: widget.duration,
           animationBehavior: widget.animationBehavior);
-      Tween(begin: 0.0, end: 1.0).animate(_controller!)
-        ..addListener(() {
-          setState(() {
-            _value = _controller!.value;
-          });
+      _controller!.addListener(() {
+        if (!mounted) return;
+        setState(() {
+          _value = _controller!.value;
         });
+      });
       _controller!.forward();
     } else {
       _value = 1.0;
@@ -92,12 +92,14 @@ class ChartBarState extends State<ChartBar>
 
   //清除点击的点
   void clearTouchPoint() {
-    if (_isCanTouch && widget.touchSet!.touchBack != null) {
+    if (_isCanTouch && widget.touchSet?.touchBack != null) {
       widget.touchSet!.touchBack!(null, Size.zero, null);
     }
     _lastTouchModel = null;
     _selectIndex = null;
-    setState(() {});
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   @override

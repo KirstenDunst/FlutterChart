@@ -75,9 +75,9 @@ class CircularPercentIndicator extends StatefulWidget {
     this.animationBehavior = AnimationBehavior.normal,
   }) : super(key: key) {
     assert(startAngle >= 0.0);
-    if (percentModel.percent < 0.0 || percentModel.percent > 1.0) {
-      throw Exception('Percent value must be a double between 0.0 and 1.0');
-    }
+    //越界值直接断言提示，不做运行时抛异常（避免宿主页面直接崩溃），绘制侧按范围内取值
+    assert(percentModel.percent >= 0.0 && percentModel.percent <= 1.0,
+        'Percent value must be a double between 0.0 and 1.0');
   }
 
   @override
@@ -180,7 +180,7 @@ class _CircularPercentIndicatorState extends State<CircularPercentIndicator>
           children: [
             CustomPaint(
               painter: CirclePainter(
-                  progress: _percent * 360,
+                  progress: _percent.clamp(0.0, 1.0) * 360,
                   progressColor: widget.progressModel.color,
                   backgroundColor: widget.backgroundModel.color,
                   startAngle: widget.startAngle,

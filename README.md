@@ -7,113 +7,209 @@
 
 # 统一设置
 #### BaseBean 作为统一对外暴漏参数定义，适用于所有基础坐标轴的参数设置（不涉及坐标轴的可以不设置，例如：饼状图，多维图）
-    //基本的xy轴设置属性参数
-    class BaseBean {
-      //xy轴线条的高度宽度
-      double xyLineWidth;
-      //x轴的颜色
-      Color xColor;
-      //y轴的颜色
-      Color yColor;
-      //顶部的辅助线
-      bool isShowBorderTop;
-      //右侧的辅助线
-      bool isShowBorderRight;
-      //y轴左侧刻度显示，不传则没有
-      List<DialStyleY> yDialValues;
-      //y轴显示副刻度是在左侧还是在右侧，默认左侧
-      bool isLeftYDialSub;
-      //是否显示x轴文本,
-      bool isShowX;
-      //y轴最大值
-      double yMax;
-      //xy轴默认的边距，不包含周围的标注文字高度，只是xy轴的方框距离周围容器的间距
-      EdgeInsets basePadding;
-      //x轴辅助线
-      bool isShowHintX;
-      //y轴的辅助线
-      bool isShowHintY;
-      //辅助线颜色
-      Color hintLineColor;
-      //辅助线宽度
-      double hintLineWidth;
-      //辅助线是否为虚线
-      bool isHintLineImaginary;
-      //是否显示x轴刻度
-      bool isShowXScale;
-      //是否显示y轴刻度
-      bool isShowYScale;
-      //xy轴刻度的高度
-      double rulerWidth;
-      //x轴的单位。默认null，不绘制单位
-      UnitXY? unitX;
-      //y轴的单位。默认null，不绘制单位
-      UnitXY? unitY;
 
-      BaseBean({
-        this.xyLineWidth = 2,
-        this.xColor = defaultColor,
-        this.yColor = defaultColor,
-        this.isShowBorderTop = false,
-        this.isShowBorderRight = false,
-        this.yDialValues,
-        this.isLeftYDialSub = true,
-        this.isShowX = true,
-        this.yMax = 100.0,
-        this.basePadding = defaultBasePadding,
-        this.isShowHintX = false,
-        this.isShowHintY = false,
-        this.hintLineColor = defaultColor,
-        this.hintLineWidth = 1.0,
-        this.isHintLineImaginary = false,
-        this.isShowXScale = false,
-        this.isShowYScale = false,
-        this.rulerWidth = 4,
-        this.unitX,
-        this.unitY,
-      });
+> 版本变化提示（1.6.x 起）：
+> - `yDialValues` 必传（类型 `List<DialStyleY>`），不需要 y 轴刻度时传空数组 `[]`；
+> - 已移除 `isLeftYDialSub`、`titleValue`、`title/titleStyle/centerSubTitle`（属于 `DialStyleY`）、`unitX`/`unitY`；
+> - 新增 `yMin`、`yDialLeftMain`、`units`、`xBaseLineY`；
+> - `DialStyleY` 用 `yValue` 表示数值、`leftSub`/`rightSub`（`DialStyleYSub`）描述两侧文案；
+> - 构造时会**复制一份**内部列表再按 `positionRetioy` 降序排序，不会修改你传入的 List（因此可以安全地传 `const []`）。
+
+```dart
+//基本的xy轴设置属性参数
+class BaseBean {
+  //xy轴线条的高度宽度
+  double xyLineWidth;
+  //x轴的颜色
+  Color xColor;
+  //y轴的颜色
+  Color yColor;
+  //顶部的辅助线
+  bool isShowBorderTop;
+  //右侧的辅助线
+  bool isShowBorderRight;
+  //y轴刻度显示（必传），传空数组则没有y轴刻度等信息
+  List<DialStyleY> yDialValues;
+  //y轴两个文案依赖。默认true:左侧为主,兼容之前区间线条颜色显示区间附文本颜色的需求
+  bool yDialLeftMain;
+  //是否显示x轴文本
+  bool isShowX;
+  //y轴最大值
+  double yMax;
+  //y轴最小值
+  double yMin;
+  //y轴可容纳的区间值大小（只读）；yMin == yMax 时返回 1.0，避免除零
+  double get yAdmissSecValue => yMin == yMax ? 1.0 : yMax - yMin;
+  //xy轴默认的边距，不包含周围的标注文字高度，只是xy轴的方框距离周围容器的间距
+  EdgeInsets basePadding;
+  //x轴辅助线
+  bool isShowHintX;
+  //y轴的辅助线
+  bool isShowHintY;
+  //辅助线颜色
+  Color hintLineColor;
+  //辅助线宽度
+  double hintLineWidth;
+  //辅助线是否为虚线
+  bool isHintLineImaginary;
+  //是否显示x轴刻度
+  bool isShowXScale;
+  //是否显示y轴刻度
+  bool isShowYScale;
+  //xy轴刻度的高度
+  double rulerWidth;
+  //xy轴两侧的单位标记集合。默认null，不绘制单位
+  List<UnitXY>? units;
+  //x轴在y轴上的数值，不设置表示x轴在坐标系的最底部
+  //（如果为空，则按此数值在 yMin~yMax 之间的占比对应位置绘制一条水平线）
+  double? xBaseLineY;
+
+  BaseBean({
+    this.xyLineWidth = 2,
+    this.xColor = defaultColor,
+    this.yColor = defaultColor,
+    this.isShowBorderTop = false,
+    this.isShowBorderRight = false,
+    required this.yDialValues,
+    this.yDialLeftMain = true,
+    this.isShowX = true,
+    this.yMax = 100.0,
+    this.yMin = 0.0,
+    this.basePadding = defaultBasePadding,
+    this.isShowHintX = false,
+    this.isShowHintY = false,
+    this.hintLineColor = defaultColor,
+    this.hintLineWidth = 1.0,
+    this.isHintLineImaginary = false,
+    this.isShowXScale = false,
+    this.isShowYScale = false,
+    this.rulerWidth = 4,
+    this.units,
+    this.xBaseLineY,
+  }) {
+    //比率大的在前面排序
+    //内部会复制一份再排序，不会修改调用方传入的列表（常量列表排序会抛异常，且共享列表会被意外篡改）
+    yDialValues = List<DialStyleY>.of(yDialValues)
+      ..sort((v1, v2) => v2.positionRetioy.compareTo(v1.positionRetioy));
+  }
+}
+```
 
 #### xy设置的参数（xy的显示点位的两员大将）
 ##### y轴
-    //y轴
-     class DialStyleY {
-      //刻度标志内容(y轴仅适用于内容为数值类型的)
-      String title;
-      //y轴获取的值，只读
-      double get titleValue {
-        if (title == null || title.isEmpty) {
-          return 0;
-        } else {
-          return double.parse(title);
-        }
-      }
-      
-      //刻度标志样式
-      TextStyle titleStyle;
-      //与最大数值的比率，用来计算绘制刻度的位置使用。
-      double positionRetioy;
-      //两个刻度之间的标注文案（y轴在该刻度下面绘制）,不需要的话不设置
-      String centerSubTitle;
-      //标注文案样式，centerSubTitle有内容时有效
-      TextStyle centerSubTextStyle;
-      DialStyleY(
-          {this.title,
-           this.titleStyle,
-           this.centerSubTitle,
-           this.centerSubTextStyle,
-           this.positionRetioy});
-     }
+```dart
+//y轴
+class DialStyleY {
+  //与最大数值的比率，用来计算绘制刻度的位置使用。
+  //这个也和 centerSubTitle 有关（比如：1.0 和最近的下一个比率 0.5 之间的居中副标题取的是 positionRetioy 为 1.0 的副标题）
+  double positionRetioy;
+
+  //y轴值，用以计算绘制点落的区间比较使用，在区间放大的折线图/专注力曲线图中体现
+  double yValue;
+
+  //左侧文案设定
+  DialStyleYSub? leftSub;
+  //右侧文案设定
+  DialStyleYSub? rightSub;
+
+  //有辅助线时，需要特殊设置的辅助线颜色，对标 baseBean 的 hintLineColor
+  //不为空时，该 positionRetioy 的辅助线颜色以此为准
+  Color? hintLineColor;
+
+  //目前只对 ChartLineFocus 有效，其他图表暂时无意义
+  //FocusChartBeanMain 的 gradualColors 为 null 时，区间渐变从此区间顶部到该区间底部的 LinearGradient 填充
+  //不设置则默认使用此区间 y 轴副文本颜色
+  List<Color>? fillColors;
+
+  DialStyleY(
+      {this.hintLineColor,
+      this.fillColors,
+      this.leftSub,
+      this.rightSub,
+      required this.yValue,
+      required this.positionRetioy});
+}
+
+//y轴刻度两侧的文案
+class DialStyleYSub {
+  //刻度标志内容
+  String title;
+  //刻度标志样式
+  TextStyle titleStyle;
+  //两个刻度之间的标注文案（y轴在数组中下一个元素之间绘制）,不需要的话不设置
+  String centerSubTitle;
+  //标注文案样式，centerSubTitle 有内容时有效
+  TextStyle centerSubTextStyle;
+
+  DialStyleYSub(
+      {this.title = '',
+      this.titleStyle = defaultTextStyle,
+      this.centerSubTitle = '',
+      this.centerSubTextStyle = defaultTextStyle});
+}
+
+//示例：yValue 为真实数值（便于区间比较/自动计算），positionRetioy 为绘制位置比率
+DialStyleY(
+  yValue: 100,
+  positionRetioy: 1.0,
+  leftSub: DialStyleYSub(
+    title: '100',
+    titleStyle: const TextStyle(fontSize: 10, color: Colors.black),
+    centerSubTitle: 'Calm',
+    centerSubTextStyle: const TextStyle(fontSize: 10, color: Colors.red),
+  ),
+)
+```
+
 ##### x轴
-    //x轴
-    class DialStyleX {
-      //刻度标志内容
-      String title;
-      //刻度标志样式
-      TextStyle titleStyle;
-      //与最大数值的比率，用来计算绘制刻度的位置使用。
-      double positionRetioy;
-      DialStyleX({this.title, this.titleStyle, this.positionRetioy});
-    }
+```dart
+//x轴
+class DialStyleX {
+  //刻度标志内容
+  String? title;
+  //刻度标志样式
+  TextStyle? titleStyle;
+  //与最大数值的比率，用来计算绘制刻度的位置使用。
+  double? positionRetioy;
+  DialStyleX({this.title, this.titleStyle, this.positionRetioy});
+}
+```
+
+##### 坐标轴单位
+```dart
+//x、y轴两侧的单位标记模型（均为横向展示的文案）
+class UnitXY {
+  //基准点的方位
+  UnitOrientation baseOrientation;
+  //文案对应基准点的 x,y 间距差，默认没有间距差
+  //常规设计：左上对应文案的右下点、左下对应文案的右上点、右上对应文案的左下点、右下对应文案的左上点
+  Offset spaceDif;
+  //文案内容
+  String text;
+  //内容样式
+  TextStyle textStyle;
+
+  UnitXY(
+      {required this.baseOrientation,
+      this.spaceDif = Offset.zero,
+      this.text = '',
+      this.textStyle = defaultTextStyle});
+}
+
+enum UnitOrientation { topLeft, topRight, bottomLeft, bottomRight }
+
+//示例：左上角单位
+baseBean: BaseBean(
+  yDialValues: const [],
+  units: [
+    UnitXY(
+      baseOrientation: UnitOrientation.topLeft,
+      text: 'min',
+      textStyle: const TextStyle(fontSize: 10, color: Colors.grey),
+    ),
+  ],
+)
+```
 # 单独使用方法（参数解析）
 1.柱状图 <a id="柱状图"></a>
 ![柱状图](https://github.com/KirstenDunst/Resource/blob/main/flutter_chart/bar.png)
@@ -123,40 +219,85 @@
   Widget _buildChartBarCircle(context) {
     var chartBar = ChartBar(
     //x轴刻度显示，不传则没有，均匀分布x轴
+    //每个刻度可以对应多个柱体（beanXModels），柱体之间由 cellBarSpace 控制间隔
       xDialValues: [
         ChartBarBeanX(
+          //x轴底部显示的文本
+          xBottomTextModel: TextSetModel(
             title: '12-02',
-            value: 100,
-            titleStyle: TextStyle(color: Colors.white, fontSize: 10),
-            gradualColor: [Colors.yellow, Colors.yellow]),
+            titleStyle: const TextStyle(color: Colors.black, fontSize: 10),
+          ),
+          beanXModels: [
+            ChartBarBeanXCell(
+              value: 100,
+              //柱体多段渐变色（可配合 borderRadius 做分段的圆角）
+              sectionColors: [
+                SectionColor(
+                  starRate: 0,
+                  endRate: 1,
+                  gradualColor: [Colors.yellow, Colors.yellow],
+                  borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(50),
+                      topRight: Radius.circular(50)),
+                )
+              ],
+            ),
+          ],
+        ),
         ChartBarBeanX(
+          xBottomTextModel: TextSetModel(
             title: '12-03',
-            value: 70,
-            titleStyle: TextStyle(color: Colors.red, fontSize: 10),
-            gradualColor: [Colors.green, Colors.green])
+            titleStyle: const TextStyle(color: Colors.red, fontSize: 10),
+          ),
+          beanXModels: [
+            ChartBarBeanXCell(
+              value: 70,
+              sectionColors: [
+                SectionColor(
+                  starRate: 0,
+                  endRate: 1,
+                  gradualColor: [Colors.green, Colors.green],
+                  borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(50),
+                      topRight: Radius.circular(50)),
+                )
+              ],
+            ),
+          ],
+        )
       ],
       baseBean: BaseBean(
         yDialValues: [
           DialStyleY(
-              title: '100',
-              titleStyle: TextStyle(color: Colors.lightBlue, fontSize: 10),
-              centerSubTitle: 'Calm',
-              centerSubTextStyle: TextStyle(color: Colors.red, fontSize: 10),
+              leftSub: DialStyleYSub(
+                title: '100',
+                titleStyle: const TextStyle(color: Colors.lightBlue, fontSize: 10),
+                centerSubTitle: 'Calm',
+                centerSubTextStyle: const TextStyle(color: Colors.red, fontSize: 10),
+              ),
+              yValue: 100,
               positionRetioy: 100 / 100),
           DialStyleY(
-              title: '65',
-              titleStyle: TextStyle(color: Colors.lightBlue, fontSize: 10),
-              centerSubTitle: 'Aware',
-              centerSubTextStyle: TextStyle(color: Colors.red, fontSize: 10),
+              leftSub: DialStyleYSub(
+                title: '65',
+                titleStyle: const TextStyle(color: Colors.lightBlue, fontSize: 10),
+                centerSubTitle: 'Aware',
+                centerSubTextStyle: const TextStyle(color: Colors.red, fontSize: 10),
+              ),
+              yValue: 65,
               positionRetioy: 65 / 100),
           DialStyleY(
-              title: '35',
-              titleStyle: TextStyle(color: Colors.lightBlue, fontSize: 10),
-              centerSubTitle: 'Focused',
-              centerSubTextStyle: TextStyle(color: Colors.red, fontSize: 10),
+              leftSub: DialStyleYSub(
+                title: '35',
+                titleStyle: const TextStyle(color: Colors.lightBlue, fontSize: 10),
+                centerSubTitle: 'Focused',
+                centerSubTextStyle: const TextStyle(color: Colors.red, fontSize: 10),
+              ),
+              yValue: 35,
               positionRetioy: 35 / 100)
         ],
         yMax: 100.0,
+        yMin: 0.0,
       ),
       size: Size(MediaQuery.of(context).size.width,
           MediaQuery.of(context).size.height / 5 * 1.8),
@@ -295,23 +436,35 @@ class _ChartLineState extends State<ChartLinePage> {
         yColor: Colors.white,
         yDialValues: [
           DialStyleY(
-            title: '0',
-            titleStyle: TextStyle(fontSize: 10.0, color: Colors.black),
+            leftSub: DialStyleYSub(
+              title: '0',
+              titleStyle: TextStyle(fontSize: 10.0, color: Colors.black),
+            ),
+            yValue: 0,
             positionRetioy: 0 / 100.0,
           ),
           DialStyleY(
-            title: '35',
-            titleStyle: TextStyle(fontSize: 10.0, color: Colors.black),
+            leftSub: DialStyleYSub(
+              title: '35',
+              titleStyle: TextStyle(fontSize: 10.0, color: Colors.black),
+            ),
+            yValue: 35,
             positionRetioy: 35 / 100.0,
           ),
           DialStyleY(
-            title: '65',
-            titleStyle: TextStyle(fontSize: 10.0, color: Colors.black),
+            leftSub: DialStyleYSub(
+              title: '65',
+              titleStyle: TextStyle(fontSize: 10.0, color: Colors.black),
+            ),
+            yValue: 65,
             positionRetioy: 65 / 100.0,
           ),
           DialStyleY(
-            title: '100',
-            titleStyle: TextStyle(fontSize: 10.0, color: Colors.black),
+            leftSub: DialStyleYSub(
+              title: '100',
+              titleStyle: TextStyle(fontSize: 10.0, color: Colors.black),
+            ),
+            yValue: 100,
             positionRetioy: 100 / 100.0,
           )
         ],
@@ -438,8 +591,10 @@ class _FNDoubleLinePageState extends State<FNDoubleLinePage> {
                 isShowHintY: false,
                 hintLineColor: Colors.blue,
                 isHintLineImaginary: false,
-                isLeftYDialSub: false,
+                //y轴两侧文案以右侧为主（旧版本该需求通过已废弃的 isLeftYDialSub: false 实现）
+                yDialLeftMain: false,
                 yMax: 100.0,
+                yMin: 0.0,
                 yDialValues: provider.yArr,
               ),
               xMax: 60,

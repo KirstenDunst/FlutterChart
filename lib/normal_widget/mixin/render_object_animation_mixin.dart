@@ -42,8 +42,9 @@ mixin RenderObjectAnimationMixin on RenderObject {
               duration.inMilliseconds;
 
           //在特定情况下，可能在一帧中连续的往frameCallback中添加了多次，导致两次回调时间间隔为0，
-          //这种情况下应该继续请求重绘。
+          //这种情况下应该继续请求重绘（同时更新基准时间戳，否则会一直卡在 delta == 0 的分支无限刷帧）。
           if (delta == 0) {
+            _lastTimeStamp = timeStamp.inMilliseconds;
             markNeedsPaint();
             return;
           }

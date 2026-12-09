@@ -139,9 +139,9 @@ class BaseBean {
     this.units,
     this.xBaseLineY,
   }) {
-    //比率大的在前面排序
-    yDialValues
-        .sort((v1, v2) => v2.positionRetioy.compareTo(v1.positionRetioy));
+    //比率大的在前面排序。复制一份再排序，避免修改调用方传入的列表（常量列表排序会抛异常，且共享列表会被意外篡改）
+    yDialValues = List<DialStyleY>.of(yDialValues)
+      ..sort((v1, v2) => v2.positionRetioy.compareTo(v1.positionRetioy));
   }
 }
 

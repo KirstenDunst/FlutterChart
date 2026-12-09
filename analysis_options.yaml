@@ -1,0 +1,20 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # 绘制类代码里大量使用 canvas 级联，避免被误报为无用表达式
+    unnecessary_statements: ignore
+
+linter:
+  rules:
+    - avoid_empty_else
+    - avoid_slow_async_io
+    - cancel_subscriptions
+    - close_sinks
+    - curly_braces_in_flow_control_structures
+    - prefer_const_constructors
+    - prefer_const_declarations
+    - prefer_final_locals
+    - unnecessary_new
+    - unnecessary_this
+    - use_super_parameters

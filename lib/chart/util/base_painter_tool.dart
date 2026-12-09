@@ -157,7 +157,7 @@ class PainterTool {
       for (var model in coordinateAxisModel.baseBean.units!) {
         var tp = TextPainter(
             textAlign: TextAlign.center,
-            ellipsis: '.',
+            ellipsis: '...',
             text: TextSpan(text: model.text, style: model.textStyle),
             textDirection: TextDirection.ltr)
           ..layout();
@@ -234,7 +234,7 @@ class PainterTool {
           //绘制x轴文本
           var tpx = TextPainter(
               textAlign: TextAlign.center,
-              ellipsis: '.',
+              ellipsis: '...',
               text: TextSpan(
                   text: tempXDigalModel.title,
                   style: tempXDigalModel.titleStyle),
@@ -410,7 +410,7 @@ class PainterTool {
     //绘制y轴文本
     var tpY = TextPainter(
         textAlign: TextAlign.right,
-        ellipsis: '.',
+        ellipsis: '...',
         maxLines: 1,
         text: TextSpan(text: '${model.title}', style: model.titleStyle),
         textDirection: TextDirection.ltr)
@@ -421,7 +421,7 @@ class PainterTool {
             startY - yLength - tpY.height / 2));
     var tpSub = TextPainter(
         textAlign: TextAlign.center,
-        ellipsis: '.',
+        ellipsis: '...',
         maxLines: 5,
         text: TextSpan(
             text: model.centerSubTitle, style: model.centerSubTextStyle),
@@ -493,7 +493,7 @@ class PainterTool {
         //文字显示
         var tempText = TextPainter(
             textAlign: TextAlign.center,
-            ellipsis: '.',
+            ellipsis: '...',
             maxLines: 1,
             text: TextSpan(
                 text: item.textTitle!.title, style: item.textTitle!.titleStyle),

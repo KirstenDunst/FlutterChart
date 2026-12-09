@@ -6,6 +6,18 @@
  * @Description: 版本更替
  * @Email: cao_shixin@yahoo.com
 -->
+## 未发布
+
+- 修复专注力曲线图线宽渐变填充未生效（Paint 级联配置作用在临时实例上）
+- 修复饼状图空数据/总值为 0 时抛异常、维度图数据不足越界、柱状图与折线图 yMin==yMax 除零等崩溃问题
+- 修复 `BaseBean.yDialValues` 原地排序导致修改调用方列表（传常量列表会抛异常）
+- 修复维度图 `clearTouchPoint` 无法清除选中状态、`LineTouchSet.hintEdgeInset` 参数未生效
+- 修复百分比指示器 percent 越界直接抛异常导致页面崩溃（改为 assert + 绘制侧 clamp）
+- 修复环形渲染动画在 `delta == 0` 时无限刷帧
+- 文本省略号由 `.` 修正为 `...`
+- README 更新 `BaseBean`、`DialStyleY`、`DialStyleX`、`UnitXY` 文档，补充 `yMin`/`yDialLeftMain`/`units`/`xBaseLineY` 等参数说明
+- 新增 `analysis_options.yaml` 与基础单元测试
+
 ## 1.6.9
 
 - 组件内部动画支持外部设置AnimationController的AnimationBehavior参数

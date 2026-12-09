@@ -96,11 +96,12 @@ class ChartLinePainter extends BasePainter {
         var item = chartBeanSystems[i];
         var shaderModel = item.lineShader;
         var shaderIsContentFill = item.lineShader?.shaderIsContentFill ?? true;
-        //基准线距离x轴的高度
+        //基准线距离x轴的高度(yAdmissSecValue内部已处理 yMin==yMax 的除零)
         var baseLineYHeight = shaderModel?.baseLineY == null
-            ? 0
-            : ((shaderModel!.baseLineY! - baseBean.yMin) /
-                (baseBean.yMax - baseBean.yMin) *
+            ? 0.0
+            : ((shaderModel!.baseLineY!.clamp(baseBean.yMin, baseBean.yMax) -
+                    baseBean.yMin) /
+                baseBean.yAdmissSecValue *
                 _fixedHeight);
         var length = item.chartBeans.length;
         if (length == 0) {
@@ -172,7 +173,8 @@ class ChartLinePainter extends BasePainter {
                   y: lastPoint.dy,
                   cellPointSet: item.alonePointSet));
             }
-            lastlastPoint = lastlastPoint;
+            //断开处的孤立点处理完毕，重置记录，避免下一个点继续被判为孤立点
+            lastlastPoint = null;
             lastPoint = null;
             continue;
           }
@@ -427,7 +429,7 @@ class ChartLinePainter extends BasePainter {
         //文字
         var tpx = TextPainter(
             textAlign: TextAlign.center,
-            ellipsis: '.',
+            ellipsis: '...',
             text:
                 TextSpan(text: tempElement.text, style: tempElement.textStyle),
             textDirection: TextDirection.ltr)
@@ -465,12 +467,9 @@ class ChartLinePainter extends BasePainter {
         localPosition.dx > _endX ||
         localPosition.dy > _startY ||
         localPosition.dy < _endY) {
-      //不在坐标轴内部的点击
-      if (outsidePointClear) {
-        return LineTouchBackModel(startOffset: null);
-      } else {
-        return LineTouchBackModel(needRefresh: false, startOffset: null);
-      }
+      //不在坐标轴内部的点击（needRefresh统一为false，避免未选中任何点时也触发外部回调/重绘）
+      return LineTouchBackModel(
+          needRefresh: false, startOffset: null);
     }
     _lineTouchCellModels
         .sort((a, b) => a.begainPoint.dx.compareTo(b.begainPoint.dx));

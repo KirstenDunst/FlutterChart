@@ -124,9 +124,12 @@ class ChartLineBarPainter extends BasePainter {
 
       if (paths.isNotEmpty) {
         if (e.segmentationModel != null) {
+          //yAdmissSecValue内部已处理 yMin==yMax 的除零
           var baseLineY = _startY -
-              (e.segmentationModel!.baseLineY - baseBean.yMin) /
-                  (baseBean.yMax - baseBean.yMin) *
+              (e.segmentationModel!.baseLineY
+                          .clamp(baseBean.yMin, baseBean.yMax) -
+                      baseBean.yMin) /
+                  baseBean.yAdmissSecValue *
                   _fixedHeight;
           var topPath = Path()
             ..moveTo(_startX, baseLineY)
@@ -178,7 +181,10 @@ class ChartLineBarPainter extends BasePainter {
     while (end >= start && array[end].value == null) {
       end--;
     }
-    // 截取非 null 的部分并返回
+    // 截取非 null 的部分并返回（全部为 null 时返回空数组，避免 sublist 参数非法）
+    if (end < start) {
+      return <LineBarSectionBean>[];
+    }
     return array.sublist(start, end + 1);
   }
 

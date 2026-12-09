@@ -58,9 +58,8 @@ class ChartPiePainter extends BasePainter {
   @override
   void paint(Canvas canvas, Size size) {
     super.paint(canvas, size);
-    if (chartBeans.isEmpty) {
-      throw '饼状图没有扇区数组,扇区数组chartBeans为空!';
-    }
+    //空数据直接跳过绘制（painter内抛异常会直接导致绘制崩溃）
+    if (chartBeans.isEmpty) return;
     _init(size);
     //计算角度
     _setPieAngle();
@@ -204,6 +203,11 @@ class ChartPiePainter extends BasePainter {
       tempChartBeans.insertAll(
           0, chartBeans.getRange(maxIndex, chartBeans.length));
     }
+    //总值为0（或负数）时角度无法计算，直接清空避免出现 NaN 绘制
+    if (total <= 0) {
+      _pieBeans.clear();
+      return;
+    }
     var startAngle = 0.0; // 扇形开始的角度 右侧
     switch (arrowBegainLocation) {
       case ArrowBegainLocation.Top:
@@ -280,7 +284,7 @@ class ChartPiePainter extends BasePainter {
       double centerSin, double centerCos) {
     var tp = TextPainter(
         textAlign: TextAlign.center,
-        ellipsis: '.',
+        ellipsis: '...',
         maxLines: 1,
         text: TextSpan(text: title, style: titleStyle),
         textDirection: TextDirection.ltr)

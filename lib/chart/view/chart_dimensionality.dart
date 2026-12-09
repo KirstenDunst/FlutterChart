@@ -65,10 +65,17 @@ class ChartDimensionalityState extends State<ChartDimensionality>
 
   //清除点击的点
   void clearTouchPoint() {
-    if (_isCanTouch && widget.touchSet!.touchBack != null) {
+    if (_lastTouchModel == null && _selectDimensionIndex == null) {
+      return;
+    }
+    if (_isCanTouch && widget.touchSet?.touchBack != null) {
       widget.touchSet!.touchBack!(true, null, Size.zero, 0, null);
-      _lastTouchModel = null;
+    }
+    _lastTouchModel = null;
+    if (_isCanTouch) {
       _selectDimensionIndex = null;
+    }
+    if (mounted) {
       setState(() {});
     }
   }

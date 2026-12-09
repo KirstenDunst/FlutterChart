@@ -93,7 +93,7 @@ class ChartBarPainter extends BasePainter {
       if (topTextModel != null) {
         var tpx = TextPainter(
             textAlign: TextAlign.center,
-            ellipsis: '.',
+            ellipsis: '...',
             text: TextSpan(
                 text: topTextModel.title, style: topTextModel.titleStyle),
             textDirection: TextDirection.ltr)
@@ -138,20 +138,22 @@ class ChartBarPainter extends BasePainter {
       ..style = PaintingStyle.fill;
 
     if (baseBean.yAdmissSecValue <= 0) return;
-    //基准线距离x轴的高度
+    //基准线距离x轴的高度(yAdmissSecValue内部已处理 yMin==yMax 的除零)
     var baseLineYHeight = baseLineY == null
         ? 0.0
         : ((baseLineY!.clamp(baseBean.yMin, baseBean.yMax) - baseBean.yMin) /
-            (baseBean.yMax - baseBean.yMin) *
+            baseBean.yAdmissSecValue *
             _fixedHeight);
     for (var i = 0; i < xDialValues.length; i++) {
       var defaultColors = [defaultColor.withValues(alpha: 0.1), defaultColor];
       var ele = xDialValues[i];
       var rectLeft = _startX + (_rectPadding + _rectWidth) * i;
       var left = rectLeft + _cellWidth / 2 - _rectWidth / 2;
-      var dealLength = max(1.0, ele.beanXModels.length);
+      var dealLength = max(1, ele.beanXModels.length).toDouble();
+      //间距过大时保证柱宽不为负
       var stepWidth =
-          (_rectWidth - (dealLength - 1) * ele.cellBarSpace) / dealLength;
+          max(0.0, (_rectWidth - (dealLength - 1) * ele.cellBarSpace)) /
+              dealLength;
       var stepSpace = stepWidth + ele.cellBarSpace;
       num maxValue = 0;
       for (var j = 0; j < ele.beanXModels.length; j++) {
@@ -316,7 +318,7 @@ class ChartBarPainter extends BasePainter {
     }
     var topTextPainter = TextPainter(
         textAlign: TextAlign.center,
-        ellipsis: '.',
+        ellipsis: '...',
         maxLines: 1,
         text: TextSpan(text: topText, style: model.rectTopTextStyle),
         textDirection: TextDirection.ltr)
@@ -336,19 +338,16 @@ class ChartBarPainter extends BasePainter {
   TouchBackModel getNearbyPoint(Offset localPosition,
       {bool defaultCancelTouchChoose = true}) {
     if (value != null && value! < 1.0) {
-      return TouchBackModel(startOffset: null, size: Size.zero);
+      return TouchBackModel(
+          needRefresh: false, startOffset: null, size: Size.zero);
     }
     if (localPosition.dx <= _startX ||
         localPosition.dx >= _endX ||
         localPosition.dy >= _startY ||
         localPosition.dy <= _endY) {
-      //不在坐标轴内部的点击
-      if (defaultCancelTouchChoose) {
-        return TouchBackModel(startOffset: null, size: Size.zero);
-      } else {
-        return TouchBackModel(
-            needRefresh: false, startOffset: null, size: Size.zero);
-      }
+      //不在坐标轴内部的点击（needRefresh统一为false，避免未选中任何柱体时也触发外部回调/重绘）
+      return TouchBackModel(
+          needRefresh: false, startOffset: null, size: Size.zero);
     }
     _touchCellModels.sort((a, b) => a.centerX.compareTo(b.centerX));
     BarTouchCellModel? _touchModel;

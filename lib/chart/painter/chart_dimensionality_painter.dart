@@ -66,7 +66,7 @@ class ChartDimensionalityPainter extends BasePainter {
         bgSet.circleLines ?? [DimensionBgCircleLine.normal];
     if (selectDimensionIndex != null) {
       selectDimensionIndex =
-          selectDimensionIndex!.clamp(0, dimensionalityDivisions.length - 1);
+          selectDimensionIndex!.clamp(0, dimensionalityDivisions.length - 1).toInt();
     }
   }
 
@@ -200,7 +200,7 @@ class ChartDimensionalityPainter extends BasePainter {
     var cellStyle = isSelect ? selectStyle : normalStyle;
     var titleTp = TextPainter(
         textAlign: TextAlign.center,
-        ellipsis: '.',
+        ellipsis: '...',
         maxLines: 1,
         text: text != null
             ? TextSpan(
@@ -249,7 +249,7 @@ class ChartDimensionalityPainter extends BasePainter {
     }
     var subTitleTp = TextPainter(
         textAlign: TextAlign.center,
-        ellipsis: '.',
+        ellipsis: '...',
         maxLines: 1,
         text: subText != null
             ? TextSpan(
@@ -325,10 +325,11 @@ class ChartDimensionalityPainter extends BasePainter {
       var pointArr = <DimensionCellContentModel>[];
       for (var j = 0; j < dimensionalityDivisions.length; j++) {
         var length = 0.0;
-        var cellModel = tempBean.tagContents[j];
-        if (j < tempBean.tagContents.length) {
-          length = _centerR * cellModel.value;
-        }
+        //数据长度不足维度定义时，缺失部分按0补齐（先判空再取下标，避免越界）
+        var cellModel = j < tempBean.tagContents.length
+            ? tempBean.tagContents[j]
+            : DimensionCellModel();
+        length = _centerR * cellModel.value.clamp(0.0, 1.0);
         var point = _getBaseCenterLengthAnglePoint(length, _averageAngle * j);
         pointArr.add(DimensionCellContentModel(point: point, model: cellModel));
         if (j == 0) {
@@ -350,7 +351,7 @@ class ChartDimensionalityPainter extends BasePainter {
       //绘制右上角标记(小弧边矩形+文字tag)
       var tp = TextPainter(
           textAlign: TextAlign.center,
-          ellipsis: '.',
+          ellipsis: '...',
           maxLines: 1,
           text: TextSpan(
             text: tempBean.tagTitle,
