@@ -130,7 +130,8 @@ void main() {
       expect(cancel.needRefresh, isTrue);
       expect(cancel.startOffset, isNull);
 
-      final keep = painter.getNearbyPoint(outside, defaultCancelTouchChoose: false);
+      final keep =
+          painter.getNearbyPoint(outside, defaultCancelTouchChoose: false);
       expect(keep.needRefresh, isFalse);
       expect(keep.startOffset, isNull);
     });
