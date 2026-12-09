@@ -38,10 +38,10 @@ class LinearPainter extends CustomPainter {
     this.centerText = '',
     this.centerTextStyle = defaultTextStyle,
   }) {
-    _paintBackground.color = backgroundModel.color ?? Color(0xFFB8C7CB);
+    _paintBackground.color = backgroundModel.color ?? const Color(0xFFB8C7CB);
     _paintBackground.style = PaintingStyle.stroke;
     _paintBackground.strokeWidth = lineWidth;
-    var tempProgressColor = (progressModel.color ?? Colors.red);
+    final tempProgressColor = (progressModel.color ?? Colors.red);
     _paintLine.color = progress.toString() == '0.0'
         ? tempProgressColor.withValues(alpha: 0.0)
         : tempProgressColor;
@@ -74,7 +74,7 @@ class LinearPainter extends CustomPainter {
       _paintLine.maskFilter = maskFilter;
     }
     if (backgroundModel.linearGradient != null) {
-      var shaderEndPoint =
+      final shaderEndPoint =
           clipLinearGradient ? Offset.zero : Offset(size.width, size.height);
       _paintBackground.shader = backgroundModel.linearGradient
           ?.createShader(Rect.fromPoints(Offset.zero, shaderEndPoint));
@@ -95,7 +95,7 @@ class LinearPainter extends CustomPainter {
     }
 
     if (_textPainter != null) {
-      var frontPaint = Paint()
+      final frontPaint = Paint()
         ..color = backgroundModel.color ?? Colors.white
         ..blendMode = BlendMode.srcATop;
       canvas.saveLayer(Offset.zero & size, frontPaint);
@@ -105,15 +105,15 @@ class LinearPainter extends CustomPainter {
           Offset((size.width - _textPainter!.width) / 2,
               (size.height - _textPainter!.height) / 2));
       canvas.drawRRect(
-          RRect.fromLTRBR(
-              0, 0, size.width * progress, size.height, Radius.circular(999)),
+          RRect.fromLTRBR(0, 0, size.width * progress, size.height,
+              const Radius.circular(999)),
           frontPaint);
       canvas.restore();
     }
   }
 
   Shader _createGradientShaderRightToLeft(Size size, double xProgress) {
-    var shaderEndPoint =
+    final shaderEndPoint =
         clipLinearGradient ? Offset.zero : Offset(xProgress, size.height);
     return progressModel.linearGradient!.createShader(
       Rect.fromPoints(
@@ -127,7 +127,7 @@ class LinearPainter extends CustomPainter {
   }
 
   Shader _createGradientShaderLeftToRight(Size size, double xProgress) {
-    var shaderEndPoint = clipLinearGradient
+    final shaderEndPoint = clipLinearGradient
         ? Offset(size.width, size.height)
         : Offset(xProgress, size.height);
     return progressModel.linearGradient!.createShader(

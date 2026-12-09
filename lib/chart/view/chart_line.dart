@@ -41,7 +41,7 @@ class ChartLine extends StatefulWidget {
   final GestureScaleEndCallback? onScaleEnd;
 
   const ChartLine({
-    Key? key,
+    super.key,
     required this.size,
     required this.chartBeanSystems,
     this.backgroundColor,
@@ -56,7 +56,7 @@ class ChartLine extends StatefulWidget {
     this.onScaleStart,
     this.onScaleUpdate,
     this.onScaleEnd,
-  }) : super(key: key);
+  });
 
   @override
   State<StatefulWidget> createState() => ChartLineState();
@@ -89,7 +89,7 @@ class ChartLineState extends State<ChartLine>
     if (_painter == null) {
       return null;
     } else {
-      var result = _painter!.getDetailWithTag(tag);
+      final result = _painter!.getDetailWithTag(tag);
       if (needTouchLocalPosition) {
         setState(() {
           _lastTouchModel = result == null
@@ -104,7 +104,7 @@ class ChartLineState extends State<ChartLine>
 
   @override
   Widget build(BuildContext context) {
-    var painter = ChartLinePainter(widget.chartBeanSystems,
+    final painter = ChartLinePainter(widget.chartBeanSystems,
         bothEndPitchX: widget.bothEndPitchX,
         touchLocalPosition:
             (_lastTouchModel != null && _lastTouchModel!.startOffset != null)
@@ -162,8 +162,8 @@ class ChartLineState extends State<ChartLine>
 
   //触摸点的辅助线设置取自[touchSet.hintEdgeInset]，未设置则使用[pointSet]自身配置
   CellPointSet _buildTouchPointSet() {
-    var set = widget.touchSet?.pointSet ?? CellPointSet.normal;
-    var hintEdgeInset = widget.touchSet?.hintEdgeInset ?? HintEdgeInset.none;
+    final set = widget.touchSet?.pointSet ?? CellPointSet.normal;
+    final hintEdgeInset = widget.touchSet?.hintEdgeInset ?? HintEdgeInset.none;
     if (identical(hintEdgeInset, HintEdgeInset.none)) {
       return set;
     }
@@ -172,7 +172,7 @@ class ChartLineState extends State<ChartLine>
       pointSize: set.pointSize,
       pointRadius: set.pointRadius,
       pointShaderColors: set.pointShaderColors,
-      placehoderImage: set.placehoderImage,
+      placeholderImage: set.placeholderImage,
       placeImageSize: set.placeImageSize,
       centerPointOffset: set.centerPointOffset,
       centerPointOffsetLineColor: set.centerPointOffsetLineColor,
@@ -181,7 +181,7 @@ class ChartLineState extends State<ChartLine>
   }
 
   void _dealTouchPoint(ChartLinePainter painter, Offset touchOffset) {
-    var tempModel = painter.getNearbyPoint(touchOffset,
+    final tempModel = painter.getNearbyPoint(touchOffset,
         outsidePointClear: widget.touchSet?.outsidePointClear ?? true);
     if (tempModel.needRefresh &&
         (_lastTouchModel == null ||

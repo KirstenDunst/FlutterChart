@@ -40,8 +40,8 @@ class _DoubleChartlineState extends State<DoubleChartlinePage> {
           ChartLineBean(
             xPositionRetioy: 1 / 7,
             cellPointSet: CellPointSet(
-              pointType: PointType.PlacehoderImage,
-              placehoderImage: uiimage,
+              pointType: PointType.placeholderImage,
+              placeholderImage: uiimage,
               placeImageSize: const Size(10, 10),
               pointSize: const Size(8, 8),
               pointRadius: const Radius.circular(4),
@@ -74,8 +74,8 @@ class _DoubleChartlineState extends State<DoubleChartlinePage> {
             xPositionRetioy: 5 / 7,
             // y: 40,
             cellPointSet: CellPointSet(
-              pointType: PointType.PlacehoderImage,
-              placehoderImage: uiimage,
+              pointType: PointType.placeholderImage,
+              placeholderImage: uiimage,
               placeImageSize: const Size(10, 10),
               pointSize: const Size(8, 8),
               pointRadius: const Radius.circular(4),
@@ -93,8 +93,8 @@ class _DoubleChartlineState extends State<DoubleChartlinePage> {
             xPositionRetioy: 7 / 7,
             y: 100,
             cellPointSet: const CellPointSet(
-              pointType: PointType.PlacehoderImage,
-              placehoderImage: null,
+              pointType: PointType.placeholderImage,
+              placeholderImage: null,
               placeImageSize: Size(10, 10),
               pointSize: Size(8, 8),
               pointRadius: Radius.circular(4),

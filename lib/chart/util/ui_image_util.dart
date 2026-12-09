@@ -12,19 +12,19 @@ import 'package:flutter/services.dart';
 class UIImageUtil {
   /// 加载canvas绘制的图片
   static Future<ui.Image> loadImage(String path) async {
-    var data = await rootBundle.load(path);
-    var codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
-    var info = await codec.getNextFrame();
+    final data = await rootBundle.load(path);
+    final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+    final info = await codec.getNextFrame();
 
     return info.image;
   }
 
   //获取网络图片 返回ui.Image
   static Future<ui.Image> getNetImage(String url, {width, height}) async {
-    var data = await NetworkAssetBundle(Uri.parse(url)).load(url);
-    var codec = await ui.instantiateImageCodec(data.buffer.asUint8List(),
+    final data = await NetworkAssetBundle(Uri.parse(url)).load(url);
+    final codec = await ui.instantiateImageCodec(data.buffer.asUint8List(),
         targetWidth: width, targetHeight: height);
-    var fi = await codec.getNextFrame();
+    final fi = await codec.getNextFrame();
     return fi.image;
   }
 }

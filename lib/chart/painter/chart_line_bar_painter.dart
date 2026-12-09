@@ -67,7 +67,7 @@ class ChartLineBarPainter extends BasePainter {
           _fixedWidth,
           baseBean: baseBean,
           xDialValues: xDialValues ?? [],
-          xyCoordinate: XYCoordinate.All,
+          xyCoordinate: XYCoordinate.all,
         ));
   }
 
@@ -75,35 +75,35 @@ class ChartLineBarPainter extends BasePainter {
   void _drawLineBar(Canvas canvas, Size size) {
     if (lineBarSystems.isEmpty) return;
     if (baseBean.yAdmissSecValue <= 0) return;
-    var paint = Paint()
+    final paint = Paint()
       ..isAntiAlias = true
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
-    lineBarSystems.forEach((e) {
+    for (final e in lineBarSystems) {
       var lineBarBeans = e.lineBarBeans;
       //排序，小的在前面
       lineBarBeans.sort((a, b) => a.startRatio.compareTo(b.startRatio));
       //处理两端null的数据
       lineBarBeans = _trimNulls(lineBarBeans);
 
-      var paths = <Path>[];
-      Path? _path;
+      final paths = <Path>[];
+      Path? path;
       for (var i = 0; i < lineBarBeans.length; i++) {
-        var ele = lineBarBeans[i];
+        final ele = lineBarBeans[i];
         if (ele.value != null) {
-          var contentHeight = (ele.value! - baseBean.yMin) /
+          final contentHeight = (ele.value! - baseBean.yMin) /
               baseBean.yAdmissSecValue *
               _fixedHeight;
-          var offsetY = _startY - contentHeight;
-          var lineStartX = _startX + ele.startRatio * _fixedWidth;
-          var contentWidth = ele.widthRatio * _fixedWidth;
-          var lineEndX = lineStartX + contentWidth;
-          if (_path == null) {
-            _path = Path()..moveTo(lineStartX, offsetY);
+          final offsetY = _startY - contentHeight;
+          final lineStartX = _startX + ele.startRatio * _fixedWidth;
+          final contentWidth = ele.widthRatio * _fixedWidth;
+          final lineEndX = lineStartX + contentWidth;
+          if (path == null) {
+            path = Path()..moveTo(lineStartX, offsetY);
           } else {
-            _path.lineTo(lineStartX, offsetY);
+            path.lineTo(lineStartX, offsetY);
           }
-          _path.lineTo(lineEndX, offsetY);
+          path.lineTo(lineEndX, offsetY);
           if (e.enableTouch) {
             _touchCellModels.add(
               LineBarTouchCellModel(
@@ -112,26 +112,26 @@ class ChartLineBarPainter extends BasePainter {
                   param: ele.param),
             );
           }
-        } else if (_path != null) {
-          paths.add(_path);
-          _path = null;
+        } else if (path != null) {
+          paths.add(path);
+          path = null;
         }
       }
-      if (_path != null) {
-        paths.add(_path);
-        _path = null;
+      if (path != null) {
+        paths.add(path);
+        path = null;
       }
 
       if (paths.isNotEmpty) {
         if (e.segmentationModel != null) {
           //yAdmissSecValue内部已处理 yMin==yMax 的除零
-          var baseLineY = _startY -
+          final baseLineY = _startY -
               (e.segmentationModel!.baseLineY
                           .clamp(baseBean.yMin, baseBean.yMax) -
                       baseBean.yMin) /
                   baseBean.yAdmissSecValue *
                   _fixedHeight;
-          var topPath = Path()
+          final topPath = Path()
             ..moveTo(_startX, baseLineY)
             ..lineTo(_endX, baseLineY)
             ..lineTo(_endX, _endY)
@@ -143,10 +143,12 @@ class ChartLineBarPainter extends BasePainter {
           paint
             ..strokeWidth = e.lineWidth
             ..color = e.segmentationModel!.baseLineTopColor;
-          paths.forEach((e) => canvas.drawPath(e, paint));
+          for (final path in paths) {
+            canvas.drawPath(path, paint);
+          }
           canvas.restore();
 
-          var bottomPath = Path()
+          final bottomPath = Path()
             ..moveTo(_startX, baseLineY)
             ..lineTo(_endX, baseLineY)
             ..lineTo(_endX, _startY)
@@ -158,16 +160,20 @@ class ChartLineBarPainter extends BasePainter {
           paint
             ..strokeWidth = e.lineWidth
             ..color = e.segmentationModel!.baseLineBottomColor;
-          paths.forEach((e) => canvas.drawPath(e, paint));
+          for (final path in paths) {
+            canvas.drawPath(path, paint);
+          }
           canvas.restore();
         } else {
           paint
             ..strokeWidth = e.lineWidth
             ..color = e.lineColor ?? defaultColor;
-          paths.forEach((e) => canvas.drawPath(e, paint));
+          for (final path in paths) {
+            canvas.drawPath(path, paint);
+          }
         }
       }
-    });
+    }
   }
 
   List<LineBarSectionBean> _trimNulls(List<LineBarSectionBean> array) {
@@ -232,39 +238,39 @@ class ChartLineBarPainter extends BasePainter {
       }
     }
     _touchCellModels.sort((a, b) => a.centerX.compareTo(b.centerX));
-    LineBarTouchCellModel? _touchModel;
+    LineBarTouchCellModel? touchModel;
     if (_touchCellModels.length <= 1) {
-      _touchModel = _touchCellModels.isEmpty ? null : _touchCellModels.first;
+      touchModel = _touchCellModels.isEmpty ? null : _touchCellModels.first;
     } else {
       for (var i = 0; i < _touchCellModels.length - 1; i++) {
-        var currentX = _touchCellModels[i].centerX;
-        var nextX = _touchCellModels[i + 1].centerX;
+        final currentX = _touchCellModels[i].centerX;
+        final nextX = _touchCellModels[i + 1].centerX;
         if (i == 0 && localPosition.dx < currentX) {
-          _touchModel = _touchCellModels.first;
+          touchModel = _touchCellModels.first;
           break;
         }
         if (i == _touchCellModels.length - 2 && localPosition.dx >= nextX) {
-          _touchModel = _touchCellModels.last;
+          touchModel = _touchCellModels.last;
           break;
         }
         if (localPosition.dx >= currentX && localPosition.dx < nextX) {
-          var speaceWidth = nextX - currentX;
+          final speaceWidth = nextX - currentX;
           if (localPosition.dx <= currentX + speaceWidth / 2) {
-            _touchModel = _touchCellModels[i];
+            touchModel = _touchCellModels[i];
           } else {
-            _touchModel = _touchCellModels[i + 1];
+            touchModel = _touchCellModels[i + 1];
           }
           break;
         }
       }
     }
-    if (_touchModel == null) {
+    if (touchModel == null) {
       return LineBarTouchBackModel(startOffset: null, size: Size.zero);
     } else {
       return LineBarTouchBackModel(
-          startOffset: _touchModel.begainPoint,
-          size: _touchModel.size,
-          backParam: _touchModel.param);
+          startOffset: touchModel.begainPoint,
+          size: touchModel.size,
+          backParam: touchModel.param);
     }
   }
 }

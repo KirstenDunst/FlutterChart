@@ -64,7 +64,7 @@ class ChartLineFocusPainter extends BasePainter {
     }
     for (var bean in focusChartBeans) {
       //处理数据
-      var valueArr = LineFocusPainterTool.dealValue(
+      final valueArr = LineFocusPainterTool.dealValue(
           bean.chartBeans, bean.isLinkBreak, baseBean.yMax, baseBean.yMin,
           showLineSection: bean.sectionModel != null);
       //计算路径并绘制
@@ -130,51 +130,51 @@ class ChartLineFocusPainter extends BasePainter {
     Path? oldShadowTopPath = Path(),
         oldShadowBottomPath = Path(),
         path = Path();
-    var shaderModel = bean.lineShader;
-    var shaderIsContentFill = bean.lineShader?.shaderIsContentFill ?? true;
+    final shaderModel = bean.lineShader;
+    final shaderIsContentFill = bean.lineShader?.shaderIsContentFill ?? true;
     //基准线距离x轴的高度(yAdmissSecValue内部已处理 yMin==yMax 的除零)
-    var baseLineYHeight = shaderModel?.baseLineY == null
+    final baseLineYHeight = shaderModel?.baseLineY == null
         ? 0.0
         : ((shaderModel!.baseLineY!.clamp(baseBean.yMin, baseBean.yMax) -
                 baseBean.yMin) /
             baseBean.yAdmissSecValue *
             _fixedHeight);
     //渐变上层最大值点距离顶部最小距离
-    var _shadowTopSpaceMin =
+    var shadowTopSpaceMin =
         shaderIsContentFill ? 0.0 : (_fixedHeight - baseLineYHeight);
     //渐变下层最小值点距离x轴最小距离
-    var _shadowBottomSpaceMin = shaderIsContentFill ? 0.0 : baseLineYHeight;
+    var shadowBottomSpaceMin = shaderIsContentFill ? 0.0 : baseLineYHeight;
     //线条区间带的记录上下连续
-    var lineSections = <LineSection>[];
+    final lineSections = <LineSection>[];
     var topPoints = <Offset>[], bottomPoints = <Offset>[];
     //小区域渐变色显示操作
-    var shadowTopPaths = <ShadowSub>[];
-    List<ShadowSub>? shadowBottomPaths =
+    final shadowTopPaths = <ShadowSub>[];
+    final List<ShadowSub>? shadowBottomPaths =
         bean.lineShader?.baseLineBottomGradient == null ? null : <ShadowSub>[];
     //线条数组
-    var pathArr = <PathModel>[];
+    final pathArr = <PathModel>[];
     //用来控制中间过度线条的大小。
-    var gradualStep = _xStepWidth / 4;
+    final gradualStep = _xStepWidth / 4;
     var stepBegainX = _startX;
     //是否是触摸点位集合
     var isPressPoints = false;
     if (bean.touchEnable && _points.isEmpty) {
       isPressPoints = true;
     }
-    var tempPointArr = <PointModel>[];
+    final tempPointArr = <PointModel>[];
     for (var i = 0; i < tempValueArr.length; i++) {
       if (tempValueArr[i].value != null) {
-        var tempNowLength =
+        final tempNowLength =
             (tempValueArr[i].value! / baseBean.yAdmissSecValue) * _fixedHeight;
         currentY = _startY -
             (_isPositiveSequence
                 ? tempNowLength
                 : (_fixedHeight - tempNowLength));
         if ((_startY - currentY) > baseLineYHeight) {
-          _shadowTopSpaceMin = min(_shadowTopSpaceMin, (currentY - _endY));
+          shadowTopSpaceMin = min(shadowTopSpaceMin, (currentY - _endY));
         } else {
-          _shadowBottomSpaceMin =
-              min(_shadowBottomSpaceMin, (_startY - currentY));
+          shadowBottomSpaceMin =
+              min(shadowBottomSpaceMin, (_startY - currentY));
         }
         if (i == 0 || (i > 0 && (tempValueArr[i - 1].value == null))) {
           //初始化新起点
@@ -197,7 +197,7 @@ class ChartLineFocusPainter extends BasePainter {
             (tempValueArr[i].value != null &&
                 tempValueArr[i - 1].value != null)) {
           preX = oldX;
-          var tempLastLength = tempValueArr[i - 1].value! /
+          final tempLastLength = tempValueArr[i - 1].value! /
               baseBean.yAdmissSecValue *
               _fixedHeight;
           preY = _startY -
@@ -218,12 +218,12 @@ class ChartLineFocusPainter extends BasePainter {
               _isSamePhase(
                   tempValueArr[i - 1].value!, tempValueArr[i].value!)) {
             if (bean.isCurve) {
-              var x1 = (preX + currentX) / 2;
-              var y1 = preY;
-              var x2 = (preX + currentX) / 2;
-              var y2 = currentY;
-              var x3 = currentX;
-              var y3 = currentY;
+              final x1 = (preX + currentX) / 2;
+              final y1 = preY;
+              final x2 = (preX + currentX) / 2;
+              final y2 = currentY;
+              final x3 = currentX;
+              final y3 = currentY;
               oldShadowTopPath!.cubicTo(x1, y1, x2, y2, x3, y3);
               oldShadowBottomPath!.cubicTo(x1, y1, x2, y2, x3, y3);
             } else {
@@ -238,7 +238,7 @@ class ChartLineFocusPainter extends BasePainter {
             //暂时这里对于线条的曲线还是直线在跨域中不作处理，UI看起来会有点尴尬（即使是直线这里也是有弯曲过渡的），但是相邻点频繁跨域的话直线绘制还是需要有小柱显示（曲线的绘制方式），
             //处理比较麻烦暂时这个判断里面没有好的处理方式，其他的地方直线和曲线的处理已经做好了，只剩这里没有好的方案
             oldShadowTopPath!.lineTo(preX + gradualStep, preY);
-            var shadowPath = Path();
+            final shadowPath = Path();
             if ((_isPositiveSequence &&
                     tempValueArr[i - 1].value! > tempValueArr[i].value!) ||
                 (!_isPositiveSequence &&
@@ -286,8 +286,8 @@ class ChartLineFocusPainter extends BasePainter {
           //结束点
           pathArr.add(
               PathModel(path: path, isHintLineImaginary: bean.isLineImaginary));
-          var isBeyond = (currentX + gradualStep) > _endX;
-          var tempX = isBeyond
+          final isBeyond = (currentX + gradualStep) > _endX;
+          final tempX = isBeyond
               ? _endX
               : bean.isCurve
                   ? (currentX + gradualStep)
@@ -333,7 +333,7 @@ class ChartLineFocusPainter extends BasePainter {
           );
         }
         if (isPressPoints) {
-          var model = TouchModel(
+          final model = TouchModel(
               offset: Offset(currentX, currentY),
               touchBackValue: tempValueArr[i].touchBackValue);
           _points[currentX] = model;
@@ -390,7 +390,7 @@ class ChartLineFocusPainter extends BasePainter {
           );
         }
         if (isPressPoints) {
-          var model = TouchModel(
+          final model = TouchModel(
               offset: Offset(currentX, currentY!),
               touchBackValue: tempValueArr[i].touchBackValue);
           _points[currentX] = model;
@@ -416,10 +416,10 @@ class ChartLineFocusPainter extends BasePainter {
           canvas,
           shadowTopPaths,
           shadowBottomPaths,
-          _endY + _shadowTopSpaceMin,
+          _endY + shadowTopSpaceMin,
           bean.lineShader!.baseLineTopGradient,
           _startY - baseLineYHeight,
-          _startY - _shadowBottomSpaceMin,
+          _startY - shadowBottomSpaceMin,
           bean.lineShader!.baseLineBottomGradient);
     } else {
       _drawBulkShader(canvas, shadowTopPaths);
@@ -433,13 +433,13 @@ class ChartLineFocusPainter extends BasePainter {
       double yMax, double yMin, double baseBeanYMax, double currentX,
       {bool lineSectionShow = false}) {
     if (lineSectionShow) {
-      var tempYMaxRate = (yMax / baseBeanYMax);
-      var currentYMax = (_startY -
+      final tempYMaxRate = (yMax / baseBeanYMax);
+      final currentYMax = (_startY -
           ((_isPositiveSequence ? tempYMaxRate : (1 - tempYMaxRate)) *
               _fixedHeight));
       topOffset.add(Offset(currentX, currentYMax));
-      var tempYMinRate = (yMin / baseBeanYMax);
-      var currentYMin = (_startY -
+      final tempYMinRate = (yMin / baseBeanYMax);
+      final currentYMin = (_startY -
           ((_isPositiveSequence ? tempYMinRate : (1 - tempYMinRate)) *
               _fixedHeight));
       bottomOffset.add(Offset(currentX, currentYMin));
@@ -448,22 +448,22 @@ class ChartLineFocusPainter extends BasePainter {
 
   /// 是否属于同一区间
   bool _isSamePhase(double one, double other) {
-    var oneExtrem = _getExtremum(one);
-    var otherExtrem = _getExtremum(other);
+    final oneExtrem = _getExtremum(one);
+    final otherExtrem = _getExtremum(other);
     return oneExtrem == otherExtrem;
   }
 
   /// 获取可承载的阴影所在的最大高度
   double _getExtremum(double value) {
-    var extremum = (_getCommonDealValueRelyOn(value)?.positionRetioy ?? 0.0) *
+    final extremum = (_getCommonDealValueRelyOn(value)?.positionRetioy ?? 0.0) *
         _fixedHeight;
     return extremum;
   }
 
   /// 获取渐变色, [isPoint]应该是之前calm的时候定制的可渐变的点显示使用，后面优化可以以此参考
   List<Color> _getGradualColor(double value, {bool isPoint = false}) {
-    var tempModel = _getCommonDealValueRelyOn(value);
-    var defaultMainColor = (baseBean.yDialLeftMain
+    final tempModel = _getCommonDealValueRelyOn(value);
+    final defaultMainColor = (baseBean.yDialLeftMain
             ? tempModel?.leftSub?.centerSubTextStyle.color
             : tempModel?.rightSub?.centerSubTextStyle.color) ??
         defaultColor;
@@ -476,48 +476,48 @@ class ChartLineFocusPainter extends BasePainter {
   }
 
   DialStyleY? _getCommonDealValueRelyOn(double value) {
-    DialStyleY? _tempDialStyleY;
+    DialStyleY? tempDialStyleY;
     //y轴刻度为空时没有可依赖的区间样式
     if (baseBean.yDialValues.isEmpty) {
       return null;
     }
     if (_isPositiveSequence) {
       if (value >= baseBean.yDialValues.first.yValue) {
-        _tempDialStyleY = baseBean.yDialValues.first;
+        tempDialStyleY = baseBean.yDialValues.first;
       } else if (value <= baseBean.yDialValues.last.yValue) {
-        _tempDialStyleY = baseBean.yDialValues.last;
+        tempDialStyleY = baseBean.yDialValues.last;
       } else {
         for (var i = 0; i < baseBean.yDialValues.length - 1; i++) {
           if (value <= baseBean.yDialValues[i].yValue &&
               value > baseBean.yDialValues[i + 1].yValue) {
-            _tempDialStyleY = baseBean.yDialValues[i];
+            tempDialStyleY = baseBean.yDialValues[i];
           }
         }
       }
     } else {
       if (value >= baseBean.yDialValues.last.yValue) {
-        _tempDialStyleY = baseBean.yDialValues.last;
+        tempDialStyleY = baseBean.yDialValues.last;
       } else if (value <= baseBean.yDialValues.first.yValue) {
-        _tempDialStyleY = baseBean.yDialValues.first;
+        tempDialStyleY = baseBean.yDialValues.first;
       } else {
         for (var i = 0; i < baseBean.yDialValues.length - 1; i++) {
           if (value > baseBean.yDialValues[i].yValue &&
               value <= baseBean.yDialValues[i + 1].yValue) {
-            _tempDialStyleY = baseBean.yDialValues[i];
+            tempDialStyleY = baseBean.yDialValues[i];
           }
         }
       }
     }
-    return _tempDialStyleY;
+    return tempDialStyleY;
   }
 
   /// 计算渐变的shader
   Shader _shader(int index, double preX, double currentX,
       List<BeanDealModel> tempValueArr) {
-    var height = _startY - _getExtremum(tempValueArr[index].value ?? 0);
+    final height = _startY - _getExtremum(tempValueArr[index].value ?? 0);
     //属于该专注力的固定小方块
-    var rectFocus = Rect.fromLTRB(preX, height, currentX, _startY);
-    var colors = _getGradualColor(tempValueArr[index].value ?? 0);
+    final rectFocus = Rect.fromLTRB(preX, height, currentX, _startY);
+    final colors = _getGradualColor(tempValueArr[index].value ?? 0);
     return LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -532,19 +532,19 @@ class ChartLineFocusPainter extends BasePainter {
     if (lineSections.isEmpty) {
       return;
     }
-    var topPaths = <Path>[];
-    var bottomPaths = <Path>[];
-    var shadowPaths = <Path>[];
-    lineSections.forEach((element) {
-      var topPath = Path()
+    final topPaths = <Path>[];
+    final bottomPaths = <Path>[];
+    final shadowPaths = <Path>[];
+    for (final element in lineSections) {
+      final topPath = Path()
         ..moveTo(element.topPoints!.first.dx, element.topPoints!.first.dy);
-      var shadowPath = Path()
+      final shadowPath = Path()
         ..moveTo(element.topPoints!.first.dx, element.topPoints!.first.dy);
       for (var i = 1; i < element.topPoints!.length; i++) {
-        var temp = element.topPoints![i];
+        final temp = element.topPoints![i];
         if (bean.isCurve) {
-          var lastElement = element.topPoints![i - 1];
-          var tempDx = (lastElement.dx + temp.dx) / 2;
+          final lastElement = element.topPoints![i - 1];
+          final tempDx = (lastElement.dx + temp.dx) / 2;
           topPath.cubicTo(
               tempDx, lastElement.dy, tempDx, temp.dy, temp.dx, temp.dy);
           shadowPath.cubicTo(
@@ -554,15 +554,15 @@ class ChartLineFocusPainter extends BasePainter {
           shadowPath.lineTo(temp.dx, temp.dy);
         }
       }
-      var bottomPath = Path()
+      final bottomPath = Path()
         ..moveTo(element.bottomPoints!.last.dx, element.bottomPoints!.last.dy);
       shadowPath.lineTo(
           element.bottomPoints!.last.dx, element.bottomPoints!.last.dy);
       for (var i = element.bottomPoints!.length - 2; i >= 0; i--) {
-        var temp = element.bottomPoints![i];
+        final temp = element.bottomPoints![i];
         if (bean.isCurve) {
-          var lastElement = element.bottomPoints![i + 1];
-          var tempDx = (lastElement.dx + temp.dx) / 2;
+          final lastElement = element.bottomPoints![i + 1];
+          final tempDx = (lastElement.dx + temp.dx) / 2;
           bottomPath.cubicTo(
               tempDx, lastElement.dy, tempDx, temp.dy, temp.dx, temp.dy);
           shadowPath.cubicTo(
@@ -578,8 +578,8 @@ class ChartLineFocusPainter extends BasePainter {
       topPaths.add(topPath);
       bottomPaths.add(bottomPath);
       shadowPaths.add(shadowPath);
-    });
-    var shadowPaint = Paint()
+    }
+    final shadowPaint = Paint()
       ..shader = LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
@@ -590,18 +590,18 @@ class ChartLineFocusPainter extends BasePainter {
               Rect.fromLTWH(_startX, _endY, _fixedWidth, _fixedHeight))
       ..isAntiAlias = true
       ..style = PaintingStyle.fill;
-    shadowPaths.forEach((sub) {
-      canvas..drawPath(sub, shadowPaint);
-    });
+    for (final sub in shadowPaths) {
+      canvas.drawPath(sub, shadowPaint);
+    }
 
     //先画阴影再画曲线
-    var paint = Paint()
+    final paint = Paint()
       ..isAntiAlias = true
       ..strokeWidth = bean.sectionModel!.borLineWidth
       ..strokeCap = StrokeCap.round
       ..color = bean.sectionModel!.lineSectionBorColor
       ..style = PaintingStyle.stroke;
-    topPaths.forEach((path) {
+    for (final path in topPaths) {
       canvas.drawPath(
           bean.sectionModel!.isBorLineImaginary
               ? dashPath(
@@ -610,8 +610,8 @@ class ChartLineFocusPainter extends BasePainter {
                 )
               : path,
           paint);
-    });
-    bottomPaths.forEach((path) {
+    }
+    for (final path in bottomPaths) {
       canvas.drawPath(
           bean.sectionModel!.isBorLineImaginary
               ? dashPath(
@@ -620,22 +620,22 @@ class ChartLineFocusPainter extends BasePainter {
                 )
               : path,
           paint);
-    });
+    }
   }
 
   // 绘制块状shader闭合渐变色
   void _drawBulkShader(Canvas canvas, List<ShadowSub> shadowTopPaths) {
-    shadowTopPaths.forEach((sub) {
+    for (final sub in shadowTopPaths) {
       if (sub.focusPath == null) return;
       //注意：Paint的级联配置必须作用在同一个Paint实例上，否则drawPath会拿到未配置的默认Paint（黑色填充）
-      var paint = Paint()
+      final paint = Paint()
         ..isAntiAlias = true
         ..style = PaintingStyle.fill;
       if (sub.rectGradient != null) {
         paint.shader = sub.rectGradient;
       }
       canvas.drawPath(sub.focusPath!, paint);
-    });
+    }
   }
 
   // 绘制整体渐变shader闭合渐变色
@@ -657,9 +657,9 @@ class ChartLineFocusPainter extends BasePainter {
       ..lineTo(_startX, baseShaderHeight)
       ..lineTo(_startX, topShaderHeight)
       ..close());
-    shadowTopPaths.forEach((sub) {
+    for (final sub in shadowTopPaths) {
       if (sub.focusPath == null) return;
-      var shader = LinearGradient(
+      final shader = LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               tileMode: TileMode.clamp,
@@ -673,7 +673,7 @@ class ChartLineFocusPainter extends BasePainter {
             ..shader = shader
             ..isAntiAlias = true
             ..style = PaintingStyle.fill);
-    });
+    }
     canvas.restore();
     if (shadowBottomPaths != null &&
         shadowBottomPaths.isNotEmpty &&
@@ -687,9 +687,9 @@ class ChartLineFocusPainter extends BasePainter {
         ..lineTo(_startX, bottomShaderHeight)
         ..lineTo(_startX, baseShaderHeight)
         ..close());
-      shadowBottomPaths.forEach((sub) {
+      for (final sub in shadowBottomPaths) {
         if (sub.focusPath == null) return;
-        var shader = LinearGradient(
+        final shader = LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 tileMode: TileMode.clamp,
@@ -703,7 +703,7 @@ class ChartLineFocusPainter extends BasePainter {
               ..shader = shader
               ..isAntiAlias = true
               ..style = PaintingStyle.fill);
-      });
+      }
       canvas.restore();
     }
   }
@@ -716,7 +716,7 @@ class ChartLineFocusPainter extends BasePainter {
       List<PathModel> pathArr,
       List<PointModel> points,
       FocusChartBeanMain bean) {
-    var paint = Paint()
+    final paint = Paint()
       ..isAntiAlias = true
       ..strokeWidth = bean.lineWidth
       ..strokeCap = StrokeCap.round
@@ -729,7 +729,7 @@ class ChartLineFocusPainter extends BasePainter {
           size.width - baseBean.basePadding.horizontal,
           size.height - baseBean.basePadding.vertical));
     }
-    pathArr.forEach((pathModel) {
+    for (final pathModel in pathArr) {
       canvas.drawPath(
           pathModel.isHintLineImaginary
               ? dashPath(
@@ -738,14 +738,14 @@ class ChartLineFocusPainter extends BasePainter {
                 )
               : pathModel.path!,
           paint);
-    });
+    }
 
     //如果有点绘制需求，这里再绘制点位
     if (points.isNotEmpty) {
-      points.forEach((model) {
+      for (final model in points) {
         PainterTool.drawSpecialPointHintLine(
             canvas, model, _startX, _endX, _startY, _endY);
-      });
+      }
     }
   }
 
@@ -764,7 +764,7 @@ class ChartLineFocusPainter extends BasePainter {
       }
     }
 
-    var poinArr = _points.keys.toList();
+    final poinArr = _points.keys.toList();
     poinArr.sort((num1, num2) => num1.compareTo(num2));
     if (poinArr.isEmpty) {
       return TouchModel(offset: null);
@@ -778,10 +778,10 @@ class ChartLineFocusPainter extends BasePainter {
       touchModel = _points[poinArr.last];
     } else {
       for (var i = 0; i < poinArr.length - 1; i++) {
-        var currentX = poinArr[i];
-        var nextX = poinArr[i + 1];
+        final currentX = poinArr[i];
+        final nextX = poinArr[i + 1];
         if (localPosition.dx >= currentX && localPosition.dx < nextX) {
-          var speaceWidth = nextX - currentX;
+          final speaceWidth = nextX - currentX;
           if (localPosition.dx <= currentX + speaceWidth / 2) {
             touchModel = _points[currentX];
           } else {
@@ -803,7 +803,7 @@ class ChartLineFocusPainter extends BasePainter {
   //外部根据tag获取点偏移信息
   TagSearchedModel? getDetailWithTag(String tag) {
     if (_tagPoints.containsKey(tag)) {
-      var tempModel = _tagPoints[tag]!;
+      final tempModel = _tagPoints[tag]!;
       return TagSearchedModel(
           xyTopLeftOffset: Offset(_startX, _endY),
           pointOffset: tempModel.offset,

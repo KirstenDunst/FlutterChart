@@ -13,7 +13,7 @@ import 'package:flutter_chart_csx/normal_widget/mixin/render_object_animation_mi
 
 class CustomCheckbox extends LeafRenderObjectWidget {
   const CustomCheckbox({
-    Key? key,
+    super.key,
     this.strokeWidth = 2.0,
     this.value = false,
     this.strokeColor = Colors.white,
@@ -21,7 +21,7 @@ class CustomCheckbox extends LeafRenderObjectWidget {
     this.normalBorderColor = Colors.grey,
     this.radius = 2.0,
     this.onChanged,
-  }) : super(key: key);
+  });
 
   final double strokeWidth; // “勾”的线条宽度
   final Color strokeColor; // “勾”的线条颜色
@@ -84,14 +84,14 @@ class RenderCustomCheckbox extends RenderBox with RenderObjectAnimationMixin {
 
   @override
   void doPaint(PaintingContext context, Offset offset) {
-    var rect = offset & size;
+    final rect = offset & size;
     _drawBackground(context, rect);
     _drawCheckMark(context, rect);
   }
 
   void _drawBackground(PaintingContext context, Rect rect) {
-    var color = value ? fillColor : normalBorderColor;
-    var paint = Paint()
+    final color = value ? fillColor : normalBorderColor;
+    final paint = Paint()
       ..isAntiAlias = true
       ..style = PaintingStyle.fill //填充
       ..strokeWidth
@@ -99,11 +99,11 @@ class RenderCustomCheckbox extends RenderBox with RenderObjectAnimationMixin {
 
     // 我们对矩形做插值
     final outer = RRect.fromRectXY(rect, radius, radius);
-    var rects = [
+    final rects = [
       rect.inflate(-strokeWidth),
       Rect.fromCenter(center: rect.center, width: 0, height: 0)
     ];
-    var rectProgress = Rect.lerp(
+    final rectProgress = Rect.lerp(
       rects[0],
       rects[1],
       min(progress, bgAnimationInterval) / bgAnimationInterval,
@@ -130,7 +130,7 @@ class RenderCustomCheckbox extends RenderBox with RenderObjectAnimationMixin {
       );
 
       // 我们只对第三个点的位置做插值
-      final _lastOffset = Offset.lerp(
+      final lerpedLastOffset = Offset.lerp(
         secondOffset,
         lastOffset,
         (progress - bgAnimationInterval) / (1 - bgAnimationInterval),
@@ -140,7 +140,7 @@ class RenderCustomCheckbox extends RenderBox with RenderObjectAnimationMixin {
       final path = Path()
         ..moveTo(rect.left + rect.width / 7, rect.top + rect.height / 2)
         ..lineTo(secondOffset.dx, secondOffset.dy)
-        ..lineTo(_lastOffset.dx, _lastOffset.dy);
+        ..lineTo(lerpedLastOffset.dx, lerpedLastOffset.dy);
 
       final paint = Paint()
         ..isAntiAlias = true

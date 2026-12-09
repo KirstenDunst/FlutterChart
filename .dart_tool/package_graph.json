@@ -5,7 +5,7 @@
   "packages": [
     {
       "name": "flutter_chart_csx",
-      "version": "1.6.9",
+      "version": "2.0.0",
       "dependencies": [
         "flutter",
         "path_drawing"
@@ -61,6 +61,11 @@
         "sky_engine",
         "vector_math"
       ]
+    },
+    {
+      "name": "lints",
+      "version": "5.1.1",
+      "dependencies": []
     },
     {
       "name": "stream_channel",
@@ -231,11 +236,6 @@
     {
       "name": "vm_service",
       "version": "14.2.5",
-      "dependencies": []
-    },
-    {
-      "name": "lints",
-      "version": "5.1.1",
       "dependencies": []
     }
   ],

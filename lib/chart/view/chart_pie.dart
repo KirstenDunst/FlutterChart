@@ -42,7 +42,7 @@ class ChartPie extends StatefulWidget {
   final AnimationBehavior animationBehavior;
 
   const ChartPie({
-    Key? key,
+    super.key,
     required this.size,
     required this.chartBeans,
     this.duration,
@@ -51,14 +51,14 @@ class ChartPie extends StatefulWidget {
     this.centerR = 0,
     this.centerColor = defaultColor,
     this.divisionWidth = 0,
-    this.assistTextShowType = AssistTextShowType.None,
-    this.arrowBegainLocation = ArrowBegainLocation.Top,
+    this.assistTextShowType = AssistTextShowType.none,
+    this.arrowBegainLocation = ArrowBegainLocation.top,
     this.baseBean,
     this.assistBGColor = defaultColor,
     this.decimalDigits = 0,
     this.centerWidget,
     this.animationBehavior = AnimationBehavior.normal,
-  }) : super(key: key);
+  });
 
   @override
   State<StatefulWidget> createState() => ChartPieState();
@@ -78,11 +78,10 @@ class ChartPieState extends State<ChartPie>
           vsync: this,
           duration: widget.duration,
           animationBehavior: widget.animationBehavior);
-      Tween(begin: begin, end: end).animate(_controller!)
-        ..addListener(() {
-          _value = _controller!.value;
-          setState(() {});
-        });
+      Tween(begin: begin, end: end).animate(_controller!).addListener(() {
+        _value = _controller!.value;
+        setState(() {});
+      });
       _controller!.forward();
     } else {
       _value = 1.0;
@@ -97,7 +96,7 @@ class ChartPieState extends State<ChartPie>
 
   @override
   Widget build(BuildContext context) {
-    var painter = ChartPiePainter(
+    final painter = ChartPiePainter(
       widget.chartBeans,
       value: _value,
       globalR: widget.globalR ?? 0,
@@ -116,14 +115,14 @@ class ChartPieState extends State<ChartPie>
         CustomPaint(
             size: widget.size,
             foregroundPainter: widget.backgroundColor != null ? painter : null,
+            painter: widget.backgroundColor == null ? painter : null,
             child: widget.backgroundColor != null
                 ? Container(
                     width: widget.size.width,
                     height: widget.size.height,
                     color: widget.backgroundColor,
                   )
-                : null,
-            painter: widget.backgroundColor == null ? painter : null),
+                : null),
         widget.centerWidget ?? Container(),
       ],
     );

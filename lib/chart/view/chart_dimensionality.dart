@@ -30,7 +30,7 @@ class ChartDimensionality extends StatefulWidget {
   final DimensionTouchSet? touchSet;
 
   const ChartDimensionality({
-    Key? key,
+    super.key,
     required this.size,
     required this.dimensionalityDivisions,
     required this.dimensionalityTags,
@@ -39,8 +39,7 @@ class ChartDimensionality extends StatefulWidget {
     this.baseBean,
     this.backgroundColor,
     this.touchSet,
-  })  : assert(dimensionalityDivisions.length > 2),
-        super(key: key);
+  }) : assert(dimensionalityDivisions.length > 2);
 
   @override
   State<StatefulWidget> createState() => ChartDimensionalityState();
@@ -89,13 +88,13 @@ class ChartDimensionalityState extends State<ChartDimensionality>
     if (nextIndex >= widget.dimensionalityDivisions.length) {
       nextIndex = 0;
     }
-    var tempModel = _painter.getNearbyIndex(nextIndex);
+    final tempModel = _painter.getNearbyIndex(nextIndex);
     _dealBack(tempModel, false);
   }
 
   @override
   Widget build(BuildContext context) {
-    var painter = ChartDimensionalityPainter(
+    final painter = ChartDimensionalityPainter(
       dimensionalityDivisions: widget.dimensionalityDivisions,
       selectDimensionIndex: _selectDimensionIndex,
       dimensionalityTags: widget.dimensionalityTags,
@@ -136,7 +135,7 @@ class ChartDimensionalityState extends State<ChartDimensionality>
   }
 
   void _dealTouchPoint(ChartDimensionalityPainter painter, Offset touchOffset) {
-    var tempModel = painter.getNearbyPoint(touchOffset);
+    final tempModel = painter.getNearbyPoint(touchOffset);
     _dealBack(tempModel, true);
   }
 

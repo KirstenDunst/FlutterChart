@@ -21,15 +21,15 @@ class LineFocusPainterTool {
   static List<BeanDealModel> dealValue(List<ChartBeanFocus>? chartBeans,
       bool isLinkBreak, double yMax, double yMin,
       {bool showLineSection = false, bool isPositiveSequence = true}) {
-    var tempValueArr = <BeanDealModel>[];
+    final tempValueArr = <BeanDealModel>[];
     if (chartBeans != null && chartBeans.isNotEmpty) {
       var indexValue = chartBeans.first.second;
       var index = 0;
-      var endSecond = chartBeans.last.second;
+      final endSecond = chartBeans.last.second;
       for (var i = 0; i <= endSecond; i++) {
         if (i == indexValue) {
-          var tempModel = chartBeans[index];
-          var resultNumArr = LineFocusPainterTool.dealNumValue(
+          final tempModel = chartBeans[index];
+          final resultNumArr = LineFocusPainterTool.dealNumValue(
               tempModel, yMax, yMin,
               showLineSection: showLineSection);
           tempValueArr.add(BeanDealModel(
@@ -50,7 +50,7 @@ class LineFocusPainterTool {
               tempValueArr
                   .add(BeanDealModel(value: null, valueMax: 0, valueMin: 0));
             } else {
-              var resultNumArr = LineFocusPainterTool.dealNumValue(
+              final resultNumArr = LineFocusPainterTool.dealNumValue(
                   chartBeans[index], yMax, yMin,
                   showLineSection: showLineSection);
               tempValueArr.add(BeanDealModel(
@@ -72,7 +72,7 @@ class LineFocusPainterTool {
   static List<double> dealNumValue(
       ChartBeanFocus tempModel, double maxNum, double minNum,
       {bool showLineSection = false}) {
-    var value = (tempModel.focus.clamp(minNum, maxNum).toDouble()) - minNum;
+    final value = (tempModel.focus.clamp(minNum, maxNum).toDouble()) - minNum;
     var valuemax = value;
     var valuemin = value;
     if (showLineSection) {
@@ -92,13 +92,13 @@ class PainterTool {
   static void drawline(Canvas canvas, Offset startPoint, Offset endPoint,
       bool isDotteline, Color lineColor, double d,
       {double lineWidth = 1.0}) {
-    var paint = Paint()
+    final paint = Paint()
       ..isAntiAlias = true
       ..strokeWidth = lineWidth
       ..strokeCap = StrokeCap.round
       ..color = lineColor
       ..style = PaintingStyle.stroke;
-    var path = Path()
+    final path = Path()
       ..moveTo(startPoint.dx, startPoint.dy)
       ..lineTo(endPoint.dx, endPoint.dy);
     if (isDotteline) {
@@ -119,17 +119,17 @@ class PainterTool {
     Canvas canvas,
     CoordinateAxisModel coordinateAxisModel,
   ) {
-    var paint = Paint()
+    final paint = Paint()
       ..isAntiAlias = true
       ..strokeWidth = 1
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
-    var _startY = coordinateAxisModel.baseBean.basePadding.top +
+    final startY = coordinateAxisModel.baseBean.basePadding.top +
         coordinateAxisModel.fixedHeight;
-    var _endX = coordinateAxisModel.baseBean.basePadding.left +
+    final endX = coordinateAxisModel.baseBean.basePadding.left +
         coordinateAxisModel.fixedWidth;
     //基准线距离xy区域底部的高度
-    var baseLineYHeight = coordinateAxisModel.baseBean.xBaseLineY == null
+    final baseLineYHeight = coordinateAxisModel.baseBean.xBaseLineY == null
         ? 0.0
         : ((coordinateAxisModel.baseBean.xBaseLineY!.clamp(
                     coordinateAxisModel.baseBean.yMin,
@@ -138,15 +138,15 @@ class PainterTool {
             (coordinateAxisModel.baseBean.yMax -
                 coordinateAxisModel.baseBean.yMin) *
             coordinateAxisModel.fixedHeight);
-    var xLineY = _startY - baseLineYHeight;
+    final xLineY = startY - baseLineYHeight;
     canvas.drawLine(
         Offset(coordinateAxisModel.baseBean.basePadding.left, xLineY),
-        Offset(_endX + overPadding, xLineY),
+        Offset(endX + overPadding, xLineY),
         paint
           ..color = coordinateAxisModel.baseBean.xColor
           ..strokeWidth = coordinateAxisModel.baseBean.xyLineWidth); //x轴
     canvas.drawLine(
-        Offset(coordinateAxisModel.baseBean.basePadding.left, _startY),
+        Offset(coordinateAxisModel.baseBean.basePadding.left, startY),
         Offset(coordinateAxisModel.baseBean.basePadding.left,
             coordinateAxisModel.baseBean.basePadding.top - overPadding),
         paint
@@ -155,7 +155,7 @@ class PainterTool {
     if (coordinateAxisModel.baseBean.units != null) {
       //绘制xy轴单位内容
       for (var model in coordinateAxisModel.baseBean.units!) {
-        var tp = TextPainter(
+        final tp = TextPainter(
             textAlign: TextAlign.center,
             ellipsis: '...',
             text: TextSpan(text: model.text, style: model.textStyle),
@@ -175,7 +175,7 @@ class PainterTool {
             break;
           case UnitOrientation.topRight:
             offset = Offset(
-                _endX + overPadding + model.spaceDif.dx,
+                endX + overPadding + model.spaceDif.dx,
                 coordinateAxisModel.baseBean.basePadding.top -
                     overPadding -
                     model.spaceDif.dy -
@@ -186,11 +186,11 @@ class PainterTool {
                 coordinateAxisModel.baseBean.basePadding.left -
                     model.spaceDif.dx -
                     tp.width,
-                _startY + model.spaceDif.dy);
+                startY + model.spaceDif.dy);
             break;
           case UnitOrientation.bottomRight:
-            offset = Offset(_endX + overPadding + model.spaceDif.dx,
-                _startY + model.spaceDif.dy);
+            offset = Offset(endX + overPadding + model.spaceDif.dx,
+                startY + model.spaceDif.dy);
             break;
         }
         tp.paint(canvas, offset);
@@ -199,15 +199,15 @@ class PainterTool {
     var showX = true;
     var showY = true;
     switch (coordinateAxisModel.xyCoordinate) {
-      case XYCoordinate.All:
+      case XYCoordinate.all:
         showX = true;
         showY = true;
         break;
-      case XYCoordinate.OnlyX:
+      case XYCoordinate.onlyX:
         showX = true;
         showY = false;
         break;
-      case XYCoordinate.OnlyY:
+      case XYCoordinate.onlyY:
         showX = false;
         showY = true;
         break;
@@ -216,14 +216,14 @@ class PainterTool {
       if (coordinateAxisModel.baseBean.isShowBorderRight) {
         //最右侧垂直边界线
         canvas.drawLine(
-            Offset(_endX, _startY),
-            Offset(_endX, coordinateAxisModel.baseBean.basePadding.top),
+            Offset(endX, startY),
+            Offset(endX, coordinateAxisModel.baseBean.basePadding.top),
             paint
               ..color = coordinateAxisModel.baseBean.yColor
               ..strokeWidth = coordinateAxisModel.baseBean.xyLineWidth);
       }
       for (var i = 0; i < coordinateAxisModel.xDialValues.length; i++) {
-        var tempXDigalModel = coordinateAxisModel.xDialValues[i];
+        final tempXDigalModel = coordinateAxisModel.xDialValues[i];
         var dw = 0.0;
         if (tempXDigalModel.positionRetioy != null) {
           dw = (coordinateAxisModel.fixedWidth -
@@ -232,7 +232,7 @@ class PainterTool {
         }
         if (coordinateAxisModel.baseBean.isShowX) {
           //绘制x轴文本
-          var tpx = TextPainter(
+          final tpx = TextPainter(
               textAlign: TextAlign.center,
               ellipsis: '...',
               text: TextSpan(
@@ -241,7 +241,7 @@ class PainterTool {
               textDirection: TextDirection.ltr)
             ..layout();
           //绘制文案在底部bottom内部居中显示
-          var transitHeight = max(
+          final transitHeight = max(
               (coordinateAxisModel.baseBean.basePadding.bottom - tpx.height) /
                   2.0,
               0.0);
@@ -252,16 +252,16 @@ class PainterTool {
                       dw +
                       coordinateAxisModel.bothEndPitchX -
                       tpx.width / 2,
-                  _startY + transitHeight));
+                  startY + transitHeight));
         }
         if (coordinateAxisModel.baseBean.isShowHintY && i != 0) {
-          var xStart = coordinateAxisModel.baseBean.basePadding.left +
+          final xStart = coordinateAxisModel.baseBean.basePadding.left +
               dw +
               coordinateAxisModel.bothEndPitchX;
           //y轴辅助线
-          var hitYPath = Path();
+          final hitYPath = Path();
           hitYPath
-            ..moveTo(xStart, _startY)
+            ..moveTo(xStart, startY)
             ..lineTo(xStart,
                 coordinateAxisModel.baseBean.basePadding.top - overPadding);
           if (coordinateAxisModel.baseBean.isHintLineImaginary) {
@@ -290,14 +290,14 @@ class PainterTool {
                       dw +
                       coordinateAxisModel.bothEndPitchX,
                   xLineY +
-                      (xLineY == _startY
+                      (xLineY == startY
                           ? 0
                           : coordinateAxisModel.baseBean.rulerWidth)),
               Offset(
                   coordinateAxisModel.baseBean.basePadding.left +
                       dw +
                       coordinateAxisModel.bothEndPitchX,
-                  _startY - coordinateAxisModel.baseBean.rulerWidth),
+                  startY - coordinateAxisModel.baseBean.rulerWidth),
               paint
                 ..color = coordinateAxisModel.baseBean.xColor
                 ..strokeWidth = coordinateAxisModel.baseBean.xyLineWidth);
@@ -311,7 +311,7 @@ class PainterTool {
         canvas.drawLine(
             Offset(coordinateAxisModel.baseBean.basePadding.left,
                 coordinateAxisModel.baseBean.basePadding.top),
-            Offset(_endX, coordinateAxisModel.baseBean.basePadding.top),
+            Offset(endX, coordinateAxisModel.baseBean.basePadding.top),
             paint
               ..color = coordinateAxisModel.baseBean.xColor
               ..strokeWidth = coordinateAxisModel.baseBean.xyLineWidth);
@@ -320,23 +320,23 @@ class PainterTool {
         for (var i = 0;
             i < coordinateAxisModel.baseBean.yDialValues.length;
             i++) {
-          var tempYModel = coordinateAxisModel.baseBean.yDialValues[i];
-          var yLength =
+          final tempYModel = coordinateAxisModel.baseBean.yDialValues[i];
+          final yLength =
               tempYModel.positionRetioy * coordinateAxisModel.fixedHeight;
-          var nextLength =
+          final nextLength =
               ((i == coordinateAxisModel.baseBean.yDialValues.length - 1)
                       ? 0.0
                       : coordinateAxisModel
                           .baseBean.yDialValues[i + 1].positionRetioy) *
                   coordinateAxisModel.fixedHeight;
-          var subLength = (yLength + nextLength) / 2;
+          final subLength = (yLength + nextLength) / 2;
           if (tempYModel.leftSub != null) {
             _drawYText(
                 tempYModel.leftSub!,
                 true,
                 coordinateAxisModel.baseBean.basePadding.left - 10,
-                _startY,
-                _endX,
+                startY,
+                endX,
                 yLength,
                 subLength,
                 canvas);
@@ -346,8 +346,8 @@ class PainterTool {
                 tempYModel.rightSub!,
                 false,
                 coordinateAxisModel.baseBean.basePadding.left - 10,
-                _startY,
-                _endX,
+                startY,
+                endX,
                 yLength,
                 subLength,
                 canvas);
@@ -355,11 +355,11 @@ class PainterTool {
           if (coordinateAxisModel.baseBean.isShowHintX &&
               yLength != baseLineYHeight) {
             //x轴辅助线
-            var hitXPath = Path();
+            final hitXPath = Path();
             hitXPath
               ..moveTo(coordinateAxisModel.baseBean.basePadding.left,
-                  _startY - yLength)
-              ..lineTo(_endX + overPadding, _startY - yLength);
+                  startY - yLength)
+              ..lineTo(endX + overPadding, startY - yLength);
             if (coordinateAxisModel.baseBean.isHintLineImaginary) {
               canvas.drawPath(
                   dashPath(
@@ -383,11 +383,11 @@ class PainterTool {
             //y轴刻度
             canvas.drawLine(
                 Offset(coordinateAxisModel.baseBean.basePadding.left,
-                    _startY - yLength),
+                    startY - yLength),
                 Offset(
                     coordinateAxisModel.baseBean.basePadding.left +
                         coordinateAxisModel.baseBean.rulerWidth,
-                    _startY - yLength),
+                    startY - yLength),
                 paint
                   ..color = coordinateAxisModel.baseBean.yColor
                   ..strokeWidth = coordinateAxisModel.baseBean.xyLineWidth);
@@ -408,18 +408,18 @@ class PainterTool {
     Canvas canvas,
   ) {
     //绘制y轴文本
-    var tpY = TextPainter(
+    final tpY = TextPainter(
         textAlign: TextAlign.right,
         ellipsis: '...',
         maxLines: 1,
-        text: TextSpan(text: '${model.title}', style: model.titleStyle),
+        text: TextSpan(text: model.title, style: model.titleStyle),
         textDirection: TextDirection.ltr)
       ..layout();
     tpY.paint(
         canvas,
         Offset(isLeft ? (leftStart - tpY.width) : endX + 8,
             startY - yLength - tpY.height / 2));
-    var tpSub = TextPainter(
+    final tpSub = TextPainter(
         textAlign: TextAlign.center,
         ellipsis: '...',
         maxLines: 5,
@@ -441,33 +441,33 @@ class PainterTool {
       double endX,
       double startY,
       double endY) {
-    var _fixedWidth = endX - startX;
+    final fixedWidth = endX - startX;
     for (var item in xSectionBeans) {
-      var tempStartX = _fixedWidth * item.startRatio + startX;
-      var tempWidth = _fixedWidth * item.widthRatio;
-      var tempPath = Path()
+      final tempStartX = fixedWidth * item.startRatio + startX;
+      final tempWidth = fixedWidth * item.widthRatio;
+      final tempPath = Path()
         ..moveTo(tempStartX, endY)
         ..lineTo(tempStartX + tempWidth, endY)
         ..lineTo(tempStartX + tempWidth, startY)
         ..lineTo(tempStartX, startY)
         ..lineTo(tempStartX, endY)
         ..close();
-      var tempPaint = Paint()
+      final tempPaint = Paint()
         ..isAntiAlias = true
         ..strokeWidth = item.borderWidth ?? 1
         ..color = item.fillColor ?? Colors.transparent
         ..style = PaintingStyle.fill;
       canvas.drawPath(tempPath, tempPaint);
       //边缘线
-      var borderLinePaint = Paint()
+      final borderLinePaint = Paint()
         ..isAntiAlias = true
         ..strokeWidth = item.borderWidth ?? 1
         ..color = item.borderColor ?? Colors.transparent
         ..style = PaintingStyle.stroke;
-      var borderLinePath1 = Path()
+      final borderLinePath1 = Path()
         ..moveTo(tempStartX, endY)
         ..lineTo(tempStartX, startY);
-      var borderLinePath2 = Path()
+      final borderLinePath2 = Path()
         ..moveTo(tempStartX + tempWidth, endY)
         ..lineTo(tempStartX + tempWidth, startY);
       if (item.isBorderSolid) {
@@ -491,7 +491,7 @@ class PainterTool {
       }
       if (item.textTitle != null) {
         //文字显示
-        var tempText = TextPainter(
+        final tempText = TextPainter(
             textAlign: TextAlign.center,
             ellipsis: '...',
             maxLines: 1,
@@ -531,33 +531,33 @@ class PainterTool {
       double endX,
       double startY,
       double endY) {
-    var _fixedHeight = startY - endY;
+    final fixedHeight = startY - endY;
     for (var item in ySectionBeans) {
-      var tempStartY = endY + (_fixedHeight - _fixedHeight * item.startRatio);
-      var tempHeight = _fixedHeight * item.widthRatio;
-      var tempPath = Path()
+      final tempStartY = endY + (fixedHeight - fixedHeight * item.startRatio);
+      final tempHeight = fixedHeight * item.widthRatio;
+      final tempPath = Path()
         ..moveTo(startX, tempStartY)
         ..lineTo(endX, tempStartY)
         ..lineTo(endX, tempStartY - tempHeight)
         ..lineTo(startX, tempStartY - tempHeight)
         ..lineTo(startX, tempStartY)
         ..close();
-      var tempPaint = Paint()
+      final tempPaint = Paint()
         ..isAntiAlias = true
         ..strokeWidth = 0
         ..color = item.fillColor!
         ..style = PaintingStyle.fill;
       canvas.drawPath(tempPath, tempPaint);
       //边缘线
-      var borderLinePaint = Paint()
+      final borderLinePaint = Paint()
         ..isAntiAlias = true
         ..strokeWidth = item.borderWidth ?? 1
         ..color = item.borderColor ?? Colors.transparent
         ..style = PaintingStyle.stroke;
-      var borderLinePath1 = Path()
+      final borderLinePath1 = Path()
         ..moveTo(startX, tempStartY)
         ..lineTo(endX, tempStartY);
-      var borderLinePath2 = Path()
+      final borderLinePath2 = Path()
         ..moveTo(startX, tempStartY - tempHeight)
         ..lineTo(endX, tempStartY - tempHeight);
       if (item.isBorderSolid) {
@@ -586,7 +586,7 @@ class PainterTool {
   static void drawSpecialPointHintLine(Canvas canvas, PointModel pointModel,
       double startX, double endX, double startY, double endY) {
     if (pointModel.cellPointSet.hintEdgeInset != HintEdgeInset.none) {
-      var hintEdgeInset = pointModel.cellPointSet.hintEdgeInset;
+      final hintEdgeInset = pointModel.cellPointSet.hintEdgeInset;
       if (hintEdgeInset.left != null) {
         drawline(
             canvas,
@@ -624,7 +624,7 @@ class PainterTool {
             hintEdgeInset.bottom!.hintLineWidth);
       }
     }
-    var centerPointOffset = pointModel.cellPointSet.centerPointOffset;
+    final centerPointOffset = pointModel.cellPointSet.centerPointOffset;
     if (centerPointOffset != Offset.zero) {
       drawline(
           canvas,
@@ -640,19 +640,19 @@ class PainterTool {
 
   static void drawSpecialPoint(
       Canvas canvas, PointModel pointModel, Offset centerPointOffset) {
-    if (pointModel.cellPointSet.pointType == PointType.PlacehoderImage) {
-      if (pointModel.cellPointSet.placehoderImage == null) {
+    if (pointModel.cellPointSet.pointType == PointType.placeholderImage) {
+      if (pointModel.cellPointSet.placeholderImage == null) {
         return;
       }
 
-      var placeImageSize = pointModel.cellPointSet.placeImageSize;
+      final placeImageSize = pointModel.cellPointSet.placeImageSize;
       canvas.drawImageRect(
-        pointModel.cellPointSet.placehoderImage!,
+        pointModel.cellPointSet.placeholderImage!,
         Rect.fromLTWH(
             0,
             0,
-            pointModel.cellPointSet.placehoderImage!.width.toDouble(),
-            pointModel.cellPointSet.placehoderImage!.height.toDouble()),
+            pointModel.cellPointSet.placeholderImage!.width.toDouble(),
+            pointModel.cellPointSet.placeholderImage!.height.toDouble()),
         Rect.fromLTWH(
             pointModel.offset.dx -
                 placeImageSize.width / 2 +
@@ -665,15 +665,15 @@ class PainterTool {
         Paint(),
       );
     } else {
-      var centerOffset = Offset(pointModel.offset.dx + centerPointOffset.dx,
+      final centerOffset = Offset(pointModel.offset.dx + centerPointOffset.dx,
           pointModel.offset.dy + centerPointOffset.dy);
-      var rect = Rect.fromLTRB(
+      final rect = Rect.fromLTRB(
         centerOffset.dx - pointModel.cellPointSet.pointSize.width / 2,
         centerOffset.dy - pointModel.cellPointSet.pointSize.height / 2,
         centerOffset.dx + pointModel.cellPointSet.pointSize.width / 2,
         centerOffset.dy + pointModel.cellPointSet.pointSize.height / 2,
       );
-      var paint = Paint()
+      final paint = Paint()
         ..isAntiAlias = true
         ..strokeWidth = 1.0
         ..strokeCap = StrokeCap.round
@@ -685,15 +685,14 @@ class PainterTool {
                 colors: pointModel.cellPointSet.pointShaderColors ??
                     [defaultColor, defaultColor.withValues(alpha: 0.3)])
             .createShader(rect);
-      canvas
-        ..drawDRRect(
-            RRect.fromRectAndCorners(rect,
-                topLeft: pointModel.cellPointSet.pointRadius,
-                topRight: pointModel.cellPointSet.pointRadius,
-                bottomLeft: pointModel.cellPointSet.pointRadius,
-                bottomRight: pointModel.cellPointSet.pointRadius),
-            RRect.zero,
-            paint);
+      canvas.drawDRRect(
+          RRect.fromRectAndCorners(rect,
+              topLeft: pointModel.cellPointSet.pointRadius,
+              topRight: pointModel.cellPointSet.pointRadius,
+              bottomLeft: pointModel.cellPointSet.pointRadius,
+              bottomRight: pointModel.cellPointSet.pointRadius),
+          RRect.zero,
+          paint);
     }
   }
 }
@@ -701,11 +700,11 @@ class PainterTool {
 //绘制xy轴情况
 enum XYCoordinate {
   //只绘制x轴
-  OnlyX,
+  onlyX,
   //只绘制y轴
-  OnlyY,
+  onlyY,
   //x轴y轴都绘制
-  All,
+  all,
 }
 
 ///绘制xy轴的额所需参数设置
@@ -722,6 +721,6 @@ class CoordinateAxisModel {
   CoordinateAxisModel(this.fixedHeight, this.fixedWidth,
       {required this.baseBean,
       required this.xDialValues,
-      this.xyCoordinate = XYCoordinate.All,
+      this.xyCoordinate = XYCoordinate.all,
       this.bothEndPitchX = 0});
 }

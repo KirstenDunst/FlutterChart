@@ -6,7 +6,6 @@
  * @Description: 公共头文件
  * @Email: cao_shixin@yahoo.com
  */
-library flutter_chart_csx;
 
 export 'chart/view/chart_bar.dart';
 export 'chart/view/chart_line.dart';

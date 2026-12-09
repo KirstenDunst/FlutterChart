@@ -11,14 +11,14 @@ import 'package:flutter_chart_csx/normal_widget/mixin/render_object_animation_mi
 
 class DoneWidget extends LeafRenderObjectWidget {
   const DoneWidget({
-    Key? key,
+    super.key,
     this.strokeWidth = 2.0,
     this.color = Colors.green,
     this.normalBorderColor = Colors.green,
     this.outline = false,
     this.value = false,
     this.onChanged,
-  }) : super(key: key);
+  });
 
   //线条宽度
   final double strokeWidth;
@@ -79,8 +79,8 @@ class RenderDoneObject extends RenderBox with RenderObjectAnimationMixin {
   @override
   void doPaint(PaintingContext context, Offset offset) {
     // 可以对动画运用曲线
-    Curve curve = Curves.easeIn;
-    final _progress = curve.transform(progress);
+    // 动画进度（0~1），经过曲线缓动后的值
+    final progressValue = Curves.easeIn.transform(progress);
 
     var rect = offset & size;
     final paint = Paint()
@@ -103,7 +103,7 @@ class RenderDoneObject extends RenderBox with RenderObjectAnimationMixin {
 
     final path = Path();
 
-    var firstOffset =
+    final firstOffset =
         Offset(rect.left + rect.width / 6, rect.top + rect.height / 2.1);
 
     final secondOffset = Offset(
@@ -115,14 +115,14 @@ class RenderDoneObject extends RenderBox with RenderObjectAnimationMixin {
 
     const adjustProgress = .6;
     //画 "勾"
-    if (_progress < adjustProgress) {
+    if (progressValue < adjustProgress) {
       //第一个点到第二个点的连线做动画(第二个点不停的变)
-      var _secondOffset = Offset.lerp(
+      final lerpedSecondOffset = Offset.lerp(
         firstOffset,
         secondOffset,
-        _progress / adjustProgress,
+        progressValue / adjustProgress,
       )!;
-      path.lineTo(_secondOffset.dx, _secondOffset.dy);
+      path.lineTo(lerpedSecondOffset.dx, lerpedSecondOffset.dy);
     } else {
       //链接第一个点和第二个点
       path.lineTo(secondOffset.dx, secondOffset.dy);
@@ -131,12 +131,12 @@ class RenderDoneObject extends RenderBox with RenderObjectAnimationMixin {
         rect.right - rect.width / 5,
         rect.top + rect.height / 3.5,
       );
-      var _lastOffset = Offset.lerp(
+      final lerpedLastOffset = Offset.lerp(
         secondOffset,
         lastOffset,
-        (progress - adjustProgress) / (1 - adjustProgress),
+        (progressValue - adjustProgress) / (1 - adjustProgress),
       )!;
-      path.lineTo(_lastOffset.dx, _lastOffset.dy);
+      path.lineTo(lerpedLastOffset.dx, lerpedLastOffset.dy);
     }
     context.canvas.drawPath(path, paint..style = PaintingStyle.stroke);
   }

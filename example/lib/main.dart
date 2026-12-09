@@ -73,7 +73,7 @@ final Map<String, WidgetBuilder> _routes = {
   //常用小组件展示
   NormalWidget.routeName: (_) => const NormalWidget(),
   //柱状线图
-  ChartBarLinePage.routeName: (_)=> const ChartBarLinePage(),
+  ChartBarLinePage.routeName: (_) => const ChartBarLinePage(),
 };
 
 class MyApp extends StatelessWidget {
@@ -156,7 +156,8 @@ class _MyAppPageState extends State<MyAppPage> {
           title: PercentIndicatorLine.title,
           routeName: PercentIndicatorLine.routeName),
       CellModel(title: NormalWidget.title, routeName: NormalWidget.routeName),
-      CellModel(title: ChartBarLinePage.title, routeName: ChartBarLinePage.routeName),
+      CellModel(
+          title: ChartBarLinePage.title, routeName: ChartBarLinePage.routeName),
     ];
   }
 

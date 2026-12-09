@@ -131,7 +131,7 @@ class _PercentIndicatorCircleState extends State<PercentIndicatorCircle> {
                 backgroundModel: LineModel(
                   color: Colors.orange,
                 ),
-                arcType: ArcType.HALF,
+                arcType: ArcType.half,
                 center: const Text(
                   '40 hours',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.0),
@@ -294,7 +294,7 @@ class _PercentIndicatorCircleState extends State<PercentIndicatorCircle> {
               progressModel: LineModel(width: 10),
               backgroundModel: LineModel(width: 15, color: Colors.green),
               strokeCap: StrokeCap.round,
-              arcType: ArcType.HALF,
+              arcType: ArcType.half,
             ),
           ],
         ),

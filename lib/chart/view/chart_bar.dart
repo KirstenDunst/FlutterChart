@@ -40,7 +40,7 @@ class ChartBar extends StatefulWidget {
   final AnimationBehavior animationBehavior;
 
   const ChartBar({
-    Key? key,
+    super.key,
     required this.size,
     required this.xDialValues,
     this.baseLineY,
@@ -55,7 +55,7 @@ class ChartBar extends StatefulWidget {
     this.onScaleEnd,
     this.onScaleStart,
     this.animationBehavior = AnimationBehavior.normal,
-  }) : super(key: key);
+  });
 
   @override
   State<StatefulWidget> createState() => ChartBarState();
@@ -104,7 +104,7 @@ class ChartBarState extends State<ChartBar>
 
   @override
   Widget build(BuildContext context) {
-    var painter = ChartBarPainter(widget.xDialValues,
+    final painter = ChartBarPainter(widget.xDialValues,
         value: _value,
         rectWidth: widget.rectWidth,
         baseLineY: widget.baseLineY,
@@ -143,19 +143,19 @@ class ChartBarState extends State<ChartBar>
       return CustomPaint(
           size: widget.size,
           foregroundPainter: widget.backgroundColor != null ? painter : null,
+          painter: widget.backgroundColor == null ? painter : null,
           child: widget.backgroundColor != null
               ? Container(
                   width: widget.size.width,
                   height: widget.size.height,
                   color: widget.backgroundColor,
                 )
-              : null,
-          painter: widget.backgroundColor == null ? painter : null);
+              : null);
     }
   }
 
   void _dealTouchPoint(ChartBarPainter painter, Offset touchOffset) {
-    var tempModel = painter.getNearbyPoint(touchOffset,
+    final tempModel = painter.getNearbyPoint(touchOffset,
         defaultCancelTouchChoose: widget.touchSet?.outsidePointClear ?? true);
     if (tempModel.needRefresh &&
         (_lastTouchModel == null ||

@@ -25,7 +25,7 @@ class DimensionabilityTouchBackModel {
       this.param});
 
   Map toJson() {
-    var data = <String, dynamic>{};
+    final data = <String, dynamic>{};
     data['point'] = point;
     data['size'] = size;
     data['index'] = index;

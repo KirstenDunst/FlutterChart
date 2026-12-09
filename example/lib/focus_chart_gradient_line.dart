@@ -228,9 +228,9 @@ class ChartFocusLineProvider extends ChangeNotifier {
           tag: '$i',
           cellPointSet: i == 40
               ? CellPointSet(
-                  pointType: PointType.PlacehoderImage,
+                  pointType: PointType.placeholderImage,
                   placeImageSize: const Size(15, 15),
-                  placehoderImage: image,
+                  placeholderImage: image,
                   hintEdgeInset: HintEdgeInset.only(
                     left: PointHintParam(
                         hintColor: Colors.red, isHintLineImaginary: true),

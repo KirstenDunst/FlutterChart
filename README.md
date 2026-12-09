@@ -342,9 +342,9 @@ baseBean: BaseBean(
             assistTextStyle: TextStyle(fontSize: 12, color: Colors.green))
       ],
       //辅助性文案显示的样式
-      assistTextShowType: AssistTextShowType.OnlyName,
+      assistTextShowType: AssistTextShowType.onlyName,
       //开始画圆的位置（枚举）
-      arrowBegainLocation: ArrowBegainLocation.Right,
+      arrowBegainLocation: ArrowBegainLocation.right,
       backgroundColor: Colors.white,
       assistBGColor: Color(0xFFF6F6F6),
       //辅助性百分比显示的小数位数,（饼状图还是真实的比例）
@@ -698,7 +698,7 @@ CircularPercentIndicator(
                 backgroundModel: LineModel(
                   color: Colors.orange,
                 ),
-                arcType: ArcType.HALF,
+                arcType: ArcType.half,
                 center: Text(
                   '40 hours',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.0),

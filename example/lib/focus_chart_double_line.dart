@@ -183,8 +183,8 @@ class ChartFocusDoubleLineProvider extends ChangeNotifier {
           focusMin: value - 5,
           second: _index > 10 ? (10 + _index) : _index,
           cellPointSet: CellPointSet(
-            pointType: PointType.PlacehoderImage,
-            placehoderImage: image1,
+            pointType: PointType.placeholderImage,
+            placeholderImage: image1,
             placeImageSize: const Size(20, 20),
             centerPointOffsetLineColor: Colors.blue,
             centerPointOffset: const Offset(0, -20),
@@ -198,8 +198,8 @@ class ChartFocusDoubleLineProvider extends ChangeNotifier {
           focus: value2,
           second: _index > 10 ? (10 + _index) : _index,
           cellPointSet: CellPointSet(
-            pointType: PointType.PlacehoderImage,
-            placehoderImage: image2,
+            pointType: PointType.placeholderImage,
+            placeholderImage: image2,
             placeImageSize: const Size(20, 20),
             centerPointOffsetLineColor: Colors.red,
             centerPointOffset: const Offset(0, -20),

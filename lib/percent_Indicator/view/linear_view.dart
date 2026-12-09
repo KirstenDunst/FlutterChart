@@ -51,7 +51,7 @@ class LinearPercentIndicator extends StatefulWidget {
   final AnimationBehavior animationBehavior;
 
   LinearPercentIndicator({
-    Key? key,
+    super.key,
     this.percentModel = PercentModel.normal,
     this.animationSet = AnimationSet.normal,
     this.isRTL = false,
@@ -65,14 +65,14 @@ class LinearPercentIndicator extends StatefulWidget {
     this.clipLinearGradient = false,
     this.addAutomaticKeepAlive = true,
     this.animationBehavior = AnimationBehavior.normal,
-  }) : super(key: key) {
+  }) {
     //越界值直接断言提示，不做运行时抛异常（避免宿主页面直接崩溃），绘制侧按范围内取值
     assert(percentModel.percent >= 0.0 && percentModel.percent <= 1.0,
         'Percent value must be a double between 0.0 and 1.0');
   }
 
   @override
-  _LinearPercentIndicatorState createState() => _LinearPercentIndicatorState();
+  State<LinearPercentIndicator> createState() => _LinearPercentIndicatorState();
 }
 
 class _LinearPercentIndicatorState extends State<LinearPercentIndicator>
@@ -182,7 +182,7 @@ class _LinearPercentIndicatorState extends State<LinearPercentIndicator>
     final progressPercent = _percent.clamp(0.0, 1.0);
     final percentPositionedHorizontal =
         _containerWidth * progressPercent - _indicatorWidth / 3;
-    var containerWidget = SizedBox(
+    final containerWidget = SizedBox(
       width: widget.width ?? double.infinity,
       height: widget.lineHeight,
       child: Stack(

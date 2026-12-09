@@ -135,18 +135,18 @@ class DimensionCellModel {
   final Radius pointRadius;
   //线条点渐变色，从上到下的闭合颜色集
   final List<Color>? pointShaderColors;
-  //PointType为PlacehoderImage的时候下面参数才有意义
+  //PointType为PlaceholderImage的时候下面参数才有意义
   //用户当前进行位置的小图标（比如一个小锁），默认没有只显示y轴的值，如果有内容则显示这个小图标，
-  final ui.Image? placehoderImage;
+  final ui.Image? placeholderImage;
   final Size placeImageSize;
 
   DimensionCellModel({
     this.value = 0,
-    this.pointType = PointType.Rectangle,
+    this.pointType = PointType.rectangle,
     this.pointSize = Size.zero,
     this.pointRadius = Radius.zero,
     this.pointShaderColors,
-    this.placehoderImage,
+    this.placeholderImage,
     this.placeImageSize = Size.zero,
   });
 }

@@ -38,7 +38,7 @@ class CirclePainter extends CustomPainter {
     this.strokeCap = StrokeCap.round,
     this.linearGradient,
     required this.reverse,
-    this.arcType = ArcType.FULL,
+    this.arcType = ArcType.full,
     this.maskFilter,
     required this.rotateLinearGradient,
   }) {
@@ -58,7 +58,7 @@ class CirclePainter extends CustomPainter {
     final rectForArc = Rect.fromCircle(center: center, radius: radius);
     var fixRadian = 90.0;
     var fixRatio = 1.0;
-    if (arcType == ArcType.HALF) {
+    if (arcType == ArcType.half) {
       fixRadian = 180.0;
       fixRatio = 0.5;
       canvas.drawArc(rectForArc, radians(-fixRadian + startAngle).toDouble(),
@@ -152,7 +152,7 @@ class CirclePainter extends CustomPainter {
         rotateLinearGradient &&
         progress != 0 &&
         strokeCap == StrokeCap.round &&
-        arcType == ArcType.FULL &&
+        arcType == ArcType.full &&
         maskFilter == null;
   }
 
@@ -164,11 +164,11 @@ class CirclePainter extends CustomPainter {
     canvas.translate(center.dx, center.dy);
     canvas.rotate(end + radians(-90 + startAngle));
 
-    var colors = linearGradient!.colors;
-    var pointPaint = Paint()
+    final colors = linearGradient!.colors;
+    final pointPaint = Paint()
       ..style = PaintingStyle.fill
       ..color = colors.last;
-    var pointRect = Rect.fromCenter(
+    final pointRect = Rect.fromCenter(
         center: Offset(radius, 0), width: lineWidth, height: lineWidth);
     canvas.drawArc(pointRect, reverse ? math.pi : 0, math.pi, true, pointPaint);
     canvas.restore();
@@ -183,11 +183,11 @@ class CirclePainter extends CustomPainter {
     canvas.translate(center.dx, center.dy);
     canvas.rotate(start);
 
-    var colors = linearGradient!.colors;
-    var pointPaint = Paint()
+    final colors = linearGradient!.colors;
+    final pointPaint = Paint()
       ..style = PaintingStyle.fill
       ..color = colors.first;
-    var pointRect = Rect.fromCenter(
+    final pointRect = Rect.fromCenter(
         center: Offset(radius, 0), width: lineWidth, height: lineWidth);
     canvas.drawArc(pointRect, reverse ? 0 : math.pi, math.pi, true, pointPaint);
     canvas.restore();

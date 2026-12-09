@@ -47,16 +47,16 @@ class Frame {
 
 //角的方位
 enum RowDirection {
-  //初始占位
-  Null,
+  //初始占位（非真实方位）
+  unset,
   //朝上
-  Top,
+  top,
   //朝左
-  Left,
+  left,
   //朝下
-  Bottom,
+  bottom,
   //朝右
-  Right,
+  right,
 }
 
 class PieBean {

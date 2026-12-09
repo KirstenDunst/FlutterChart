@@ -57,7 +57,7 @@ class CircularPercentIndicator extends StatefulWidget {
   final AnimationBehavior animationBehavior;
 
   CircularPercentIndicator({
-    Key? key,
+    super.key,
     this.percentModel = PercentModel.normal,
     this.animationSet = AnimationSet.normal,
     this.startAngle = 0.0,
@@ -68,12 +68,12 @@ class CircularPercentIndicator extends StatefulWidget {
     this.center,
     this.addAutomaticKeepAlive = true,
     this.strokeCap,
-    this.arcType = ArcType.FULL,
+    this.arcType = ArcType.full,
     this.reverse = false,
     this.maskFilter,
     this.rotateLinearGradient = false,
     this.animationBehavior = AnimationBehavior.normal,
-  }) : super(key: key) {
+  }) {
     assert(startAngle >= 0.0);
     //越界值直接断言提示，不做运行时抛异常（避免宿主页面直接崩溃），绘制侧按范围内取值
     assert(percentModel.percent >= 0.0 && percentModel.percent <= 1.0,
@@ -81,7 +81,7 @@ class CircularPercentIndicator extends StatefulWidget {
   }
 
   @override
-  _CircularPercentIndicatorState createState() =>
+  State<CircularPercentIndicator> createState() =>
       _CircularPercentIndicatorState();
 }
 
@@ -173,7 +173,7 @@ class _CircularPercentIndicatorState extends State<CircularPercentIndicator>
     super.build(context);
     return Material(
       color: widget.percentModel.fillColor,
-      child: Container(
+      child: SizedBox(
         height: widget.size,
         width: widget.size,
         child: Stack(

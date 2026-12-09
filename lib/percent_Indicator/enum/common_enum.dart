@@ -16,7 +16,7 @@ const TextStyle defaultTextStyle = TextStyle(color: defaultColor, fontSize: 10);
 ///圆形进度的展示类型
 enum ArcType {
   //半圆
-  HALF,
+  half,
   //全圆
-  FULL,
+  full,
 }

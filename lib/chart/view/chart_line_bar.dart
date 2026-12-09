@@ -27,7 +27,7 @@ class ChartLineBar extends StatefulWidget {
   final GestureScaleStartCallback? onScaleStart;
   final GestureScaleEndCallback? onScaleEnd;
   const ChartLineBar({
-    Key? key,
+    super.key,
     required this.size,
     this.xDialValues,
     required this.lineBarSystems,
@@ -39,7 +39,7 @@ class ChartLineBar extends StatefulWidget {
     this.onScaleUpdate,
     this.onScaleEnd,
     this.onScaleStart,
-  }) : super(key: key);
+  });
 
   @override
   State<ChartLineBar> createState() => ChartLineBarState();
@@ -69,7 +69,7 @@ class ChartLineBarState extends State<ChartLineBar>
 
   @override
   Widget build(BuildContext context) {
-    var painter = ChartLineBarPainter(
+    final painter = ChartLineBarPainter(
       widget.lineBarSystems,
       touchLocalPosition:
           (_lastTouchModel != null && _lastTouchModel!.startOffset != null)
@@ -112,19 +112,19 @@ class ChartLineBarState extends State<ChartLineBar>
       return CustomPaint(
           size: widget.size,
           foregroundPainter: widget.backgroundColor != null ? painter : null,
+          painter: widget.backgroundColor == null ? painter : null,
           child: widget.backgroundColor != null
               ? Container(
                   width: widget.size.width,
                   height: widget.size.height,
                   color: widget.backgroundColor,
                 )
-              : null,
-          painter: widget.backgroundColor == null ? painter : null);
+              : null);
     }
   }
 
   void _dealTouchPoint(ChartLineBarPainter painter, Offset touchOffset) {
-    var tempModel = painter.getNearbyPoint(touchOffset,
+    final tempModel = painter.getNearbyPoint(touchOffset,
         defaultCancelTouchChoose: widget.touchSet?.outsidePointClear ?? true);
     if (tempModel.needRefresh &&
         (_lastTouchModel == null ||

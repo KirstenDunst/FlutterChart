@@ -50,7 +50,7 @@ class ChartBeanSystem {
 class ChartLineBean {
   //x轴坐标占有比例（0～1）
   double xPositionRetioy;
-  //y轴的值,如果为null表示连接断开绘制（此时如果pointType为PlacehoderImage，占位图会在对应x轴的指定y的位置，作此位置x对应的y占位）
+  //y轴的值,如果为null表示连接断开绘制（此时如果pointType为PlaceholderImage，占位图会在对应x轴的指定y的位置，作此位置x对应的y占位）
   double? y;
   //y轴展示的文本内容，默认为空，即：不展示
   String yShowText;

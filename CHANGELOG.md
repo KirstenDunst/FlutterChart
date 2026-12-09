@@ -6,7 +6,7 @@
  * @Description: 版本更替
  * @Email: cao_shixin@yahoo.com
 -->
-## 未发布
+## 2.0.0
 
 - 修复专注力曲线图线宽渐变填充未生效（Paint 级联配置作用在临时实例上）
 - 修复饼状图空数据/总值为 0 时抛异常、维度图数据不足越界、柱状图与折线图 yMin==yMax 除零等崩溃问题
@@ -17,6 +17,28 @@
 - 文本省略号由 `.` 修正为 `...`
 - README 更新 `BaseBean`、`DialStyleY`、`DialStyleX`、`UnitXY` 文档，补充 `yMin`/`yDialLeftMain`/`units`/`xBaseLineY` 等参数说明
 - 新增 `analysis_options.yaml` 与基础单元测试
+- 清理 `flutter analyze` 全部告警（`prefer_final_locals`、`avoid_function_literals_in_foreach_calls`、`use_super_parameters`、`avoid_single_cascade_in_expression_statements` 等），无 API 变更
+- `ChartXxx` 与百分比指示器构造函数改用 `super.key`；`createState` 返回类型改为 `State<T>`（不影响使用方）
+
+### Breaking：枚举成员改为 lowerCamelCase
+
+枚举名与参数名不变，仅成员名改为小驼峰，升级后需同步修改调用处：
+
+| 枚举 | 旧成员 | 新成员 |
+|---|---|---|
+| `AssistTextShowType` | `None` / `OnlyName` / `OnlyPercentage` / `NamePercentage` | `none` / `onlyName` / `onlyPercentage` / `namePercentage` |
+| `ArcType` | `HALF` / `FULL` | `half` / `full` |
+| `ArrowBegainLocation` | `Top` / `Right` / `Bottom` / `Left` | `top` / `right` / `bottom` / `left` |
+| `RowDirection` | `Null` / `Top` / `Left` / `Bottom` / `Right` | `unset` / `top` / `left` / `bottom` / `right` |
+| `PieStyleType` | `InArrow` / `RightBottomSquareIn` / `RightBottomSquareLeft` / `RightBottomSquareRight` | `inArrow` / `rightBottomSquareIn` / `rightBottomSquareLeft` / `rightBottomSquareRight` |
+| `XYCoordinate` | `OnlyX` / `OnlyY` / `All` | `onlyX` / `onlyY` / `all` |
+| `PointType` | `Rectangle` / `PlacehoderImage` | `rectangle` / `placeholderImage` |
+| `UnitOrientation` | 已是 `topLeft` 等小驼峰 | 无变化 |
+| `PointPositionType` | 已是 `left` / `center` / `right` | 无变化 |
+
+同时 `PointType` 相关字段拼写由 `placehoderImage` 纠正为 `placeholderImage`，涉及 `LineBean`/`DimensionalityBean`/`PointBean` 等同名字段与具名参数，升级时需一并修改。
+
+说明：`RowDirection.Null` 因 `null` 为 Dart 关键字（无法用作枚举成员名），改名为 `unset`，语义仍为“初始占位”。`analysis_options.yaml` 中已移除 `constant_identifier_names` 的忽略配置，后续新增枚举需保持小驼峰命名。
 
 ## 1.6.9
 

@@ -74,12 +74,12 @@ class ChartBarPainter extends BasePainter {
 
   /// x,y轴绘制
   void _drawXy(Canvas canvas, Size size) {
-    var tempXArr = <DialStyleX>[];
-    var halfCellRetioy = _cellWidth * 0.5 / _fixedWidth;
+    final tempXArr = <DialStyleX>[];
+    final halfCellRetioy = _cellWidth * 0.5 / _fixedWidth;
     for (var i = 0; i < xDialValues.length; i++) {
-      var cellModel = xDialValues[i];
-      var tempBottomModel = cellModel.xBottomTextModel;
-      var positionRetioy = i / xDialValues.length + halfCellRetioy;
+      final cellModel = xDialValues[i];
+      final tempBottomModel = cellModel.xBottomTextModel;
+      final positionRetioy = i / xDialValues.length + halfCellRetioy;
       if (tempBottomModel != null && tempBottomModel.title.isNotEmpty) {
         tempXArr.add(DialStyleX(
             title: tempBottomModel.title,
@@ -88,10 +88,10 @@ class ChartBarPainter extends BasePainter {
       }
 
       //区间顶部内容绘制
-      var xOffset = _startX + _fixedWidth * positionRetioy;
-      var topTextModel = cellModel.xTopTextModel;
+      final xOffset = _startX + _fixedWidth * positionRetioy;
+      final topTextModel = cellModel.xTopTextModel;
       if (topTextModel != null) {
-        var tpx = TextPainter(
+        final tpx = TextPainter(
             textAlign: TextAlign.center,
             ellipsis: '...',
             text: TextSpan(
@@ -103,7 +103,7 @@ class ChartBarPainter extends BasePainter {
             Offset(xOffset - tpx.width / 2,
                 _endY - cellModel.xTopSpace - tpx.height));
       }
-      var topImgModel = cellModel.xTopImgModel;
+      final topImgModel = cellModel.xTopImgModel;
       if (topImgModel != null) {
         canvas.drawImageRect(
           topImgModel.img,
@@ -131,7 +131,7 @@ class ChartBarPainter extends BasePainter {
   /// 柱状图
   void _drawBar(Canvas canvas, Size size) {
     if (xDialValues.isEmpty) return;
-    var paint = Paint()
+    final paint = Paint()
       ..isAntiAlias = true
       ..strokeWidth = 1
       ..strokeCap = StrokeCap.round
@@ -139,26 +139,26 @@ class ChartBarPainter extends BasePainter {
 
     if (baseBean.yAdmissSecValue <= 0) return;
     //基准线距离x轴的高度(yAdmissSecValue内部已处理 yMin==yMax 的除零)
-    var baseLineYHeight = baseLineY == null
+    final baseLineYHeight = baseLineY == null
         ? 0.0
         : ((baseLineY!.clamp(baseBean.yMin, baseBean.yMax) - baseBean.yMin) /
             baseBean.yAdmissSecValue *
             _fixedHeight);
     for (var i = 0; i < xDialValues.length; i++) {
-      var defaultColors = [defaultColor.withValues(alpha: 0.1), defaultColor];
-      var ele = xDialValues[i];
-      var rectLeft = _startX + (_rectPadding + _rectWidth) * i;
-      var left = rectLeft + _cellWidth / 2 - _rectWidth / 2;
-      var dealLength = max(1, ele.beanXModels.length).toDouble();
+      final defaultColors = [defaultColor.withValues(alpha: 0.1), defaultColor];
+      final ele = xDialValues[i];
+      final rectLeft = _startX + (_rectPadding + _rectWidth) * i;
+      final left = rectLeft + _cellWidth / 2 - _rectWidth / 2;
+      final dealLength = max(1, ele.beanXModels.length).toDouble();
       //间距过大时保证柱宽不为负
-      var stepWidth =
+      final stepWidth =
           max(0.0, (_rectWidth - (dealLength - 1) * ele.cellBarSpace)) /
               dealLength;
-      var stepSpace = stepWidth + ele.cellBarSpace;
+      final stepSpace = stepWidth + ele.cellBarSpace;
       num maxValue = 0;
       for (var j = 0; j < ele.beanXModels.length; j++) {
-        var startLeft = left + stepSpace * j;
-        var element = ele.beanXModels[j];
+        final startLeft = left + stepSpace * j;
+        final element = ele.beanXModels[j];
         if (element.value != null) {
           maxValue = max(maxValue, element.value!);
         }
@@ -175,7 +175,7 @@ class ChartBarPainter extends BasePainter {
             baseLineYHeight);
       }
       if (ele.beanXModels.isNotEmpty) {
-        var contentHeight =
+        final contentHeight =
             ((maxValue.clamp(baseBean.yMin, baseBean.yMax) - baseBean.yMin) /
                     baseBean.yAdmissSecValue *
                     _fixedHeight) *
@@ -203,7 +203,7 @@ class ChartBarPainter extends BasePainter {
       double right,
       //基准线距离x轴的高度
       double baseLineYHeight) {
-    var sectionColors = [
+    final sectionColors = [
       SectionColor(
           starRate: 0,
           endRate: 1,
@@ -212,7 +212,7 @@ class ChartBarPainter extends BasePainter {
     ];
     if (model.sectionColors != null && model.sectionColors!.isNotEmpty) {
       sectionColors.clear();
-      model.sectionColors!.forEach((element) {
+      for (final element in model.sectionColors!) {
         var starRatio = element.starRate;
         var endRatio = element.endRate;
         if (starRatio > endRatio) {
@@ -224,11 +224,11 @@ class ChartBarPainter extends BasePainter {
             endRate: endRatio,
             gradualColor: element.gradualColor,
             borderRadius: element.borderRadius));
-      });
+      }
     }
     var contentHeight = 0.0;
     if (model.value != null) {
-      var valueClamp = model.value!.clamp(baseBean.yMin, baseBean.yMax);
+      final valueClamp = model.value!.clamp(baseBean.yMin, baseBean.yMax);
       if (baseLineY == null) {
         contentHeight = (((valueClamp - baseBean.yMin) /
                 baseBean.yAdmissSecValue *
@@ -257,21 +257,21 @@ class ChartBarPainter extends BasePainter {
     //多段绘制
     if (contentHeight > 0) {
       //向上
-      sectionColors.forEach((element) {
-        var starHeight = _startY -
+      for (final element in sectionColors) {
+        final starHeight = _startY -
             baseLineYHeight -
             contentHeight * min(element.endRate, 1.0);
-        var endHeight = _startY -
+        final endHeight = _startY -
             baseLineYHeight -
             contentHeight * max(element.starRate, 0.0);
-        var rect = Rect.fromLTRB(left, starHeight, right, endHeight);
+        final rect = Rect.fromLTRB(left, starHeight, right, endHeight);
         paint.shader = LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 tileMode: TileMode.clamp,
                 colors: element.gradualColor ?? defaultColors)
             .createShader(rect);
-        var borderRad = element.borderRadius;
+        final borderRad = element.borderRadius;
         canvas.drawRRect(
             RRect.fromRectAndCorners(rect,
                 topLeft: borderRad.topLeft,
@@ -279,24 +279,24 @@ class ChartBarPainter extends BasePainter {
                 bottomLeft: borderRad.bottomLeft,
                 bottomRight: borderRad.bottomRight),
             paint);
-      });
+      }
     } else if (contentHeight < 0) {
       //向下 (颜色和边角弧度都镜像取)
-      sectionColors.forEach((element) {
-        var starHeight = _startY -
+      for (final element in sectionColors) {
+        final starHeight = _startY -
             baseLineYHeight +
             contentHeight.abs() * max(element.starRate, 0.0);
-        var endHeight = _startY -
+        final endHeight = _startY -
             baseLineYHeight +
             contentHeight.abs() * min(element.endRate, 1.0);
-        var rect = Rect.fromLTRB(left, starHeight, right, endHeight);
+        final rect = Rect.fromLTRB(left, starHeight, right, endHeight);
         paint.shader = LinearGradient(
                 begin: Alignment.bottomCenter,
                 end: Alignment.topCenter,
                 tileMode: TileMode.clamp,
                 colors: element.gradualColor ?? defaultColors)
             .createShader(rect);
-        var borderRad = element.borderRadius;
+        final borderRad = element.borderRadius;
         canvas.drawRRect(
             RRect.fromRectAndCorners(rect,
                 topLeft: borderRad.bottomLeft,
@@ -304,26 +304,26 @@ class ChartBarPainter extends BasePainter {
                 bottomLeft: borderRad.topLeft,
                 bottomRight: borderRad.topRight),
             paint);
-      });
+      }
     }
 
     //顶部文字
-    var topText = '${model.rectTopText}';
-    var numChange = double.tryParse(topText);
+    var topText = model.rectTopText;
+    final numChange = double.tryParse(topText);
     if (numChange != null) {
-      var valueNum = value ?? 1.0;
+      final valueNum = value ?? 1.0;
       if (valueNum < 1.0) {
-        topText = '${(numChange * valueNum).toStringAsFixed(1)}';
+        topText = (numChange * valueNum).toStringAsFixed(1);
       }
     }
-    var topTextPainter = TextPainter(
+    final topTextPainter = TextPainter(
         textAlign: TextAlign.center,
         ellipsis: '...',
         maxLines: 1,
         text: TextSpan(text: topText, style: model.rectTopTextStyle),
         textDirection: TextDirection.ltr)
       ..layout();
-    var xPoint = (left + right) / 2;
+    final xPoint = (left + right) / 2;
     topTextPainter.paint(
         canvas,
         Offset(
@@ -350,40 +350,40 @@ class ChartBarPainter extends BasePainter {
           needRefresh: false, startOffset: null, size: Size.zero);
     }
     _touchCellModels.sort((a, b) => a.centerX.compareTo(b.centerX));
-    BarTouchCellModel? _touchModel;
+    BarTouchCellModel? touchModel;
     if (_touchCellModels.length <= 1) {
-      _touchModel = _touchCellModels.isEmpty ? null : _touchCellModels.first;
+      touchModel = _touchCellModels.isEmpty ? null : _touchCellModels.first;
     } else {
       for (var i = 0; i < _touchCellModels.length - 1; i++) {
-        var currentX = _touchCellModels[i].centerX;
-        var nextX = _touchCellModels[i + 1].centerX;
+        final currentX = _touchCellModels[i].centerX;
+        final nextX = _touchCellModels[i + 1].centerX;
         if (i == 0 && localPosition.dx < currentX) {
-          _touchModel = _touchCellModels.first;
+          touchModel = _touchCellModels.first;
           break;
         }
         if (i == _touchCellModels.length - 2 && localPosition.dx >= nextX) {
-          _touchModel = _touchCellModels.last;
+          touchModel = _touchCellModels.last;
           break;
         }
         if (localPosition.dx >= currentX && localPosition.dx < nextX) {
-          var speaceWidth = nextX - currentX;
+          final speaceWidth = nextX - currentX;
           if (localPosition.dx <= currentX + speaceWidth / 2) {
-            _touchModel = _touchCellModels[i];
+            touchModel = _touchCellModels[i];
           } else {
-            _touchModel = _touchCellModels[i + 1];
+            touchModel = _touchCellModels[i + 1];
           }
           break;
         }
       }
     }
-    if (_touchModel == null) {
+    if (touchModel == null) {
       return TouchBackModel(startOffset: null, size: Size.zero);
     } else {
       return TouchBackModel(
-          startOffset: _touchModel.begainPoint,
-          size: _touchModel.size,
-          backParam: _touchModel.param,
-          index: _touchModel.index);
+          startOffset: touchModel.begainPoint,
+          size: touchModel.size,
+          backParam: touchModel.param,
+          index: touchModel.index);
     }
   }
 }

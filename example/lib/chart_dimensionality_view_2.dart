@@ -149,13 +149,13 @@ class _ChartDimensionaView2State extends State<ChartDimensionaView2> {
                             _placeImage2 != null &&
                             (e.contains(Colors.orange) ||
                                 e.contains(Colors.yellow))
-                        ? PointType.PlacehoderImage
-                        : PointType.Rectangle,
+                        ? PointType.placeholderImage
+                        : PointType.rectangle,
                     pointShaderColors: e,
                     pointSize: const Size(12, 12),
                     pointRadius: const Radius.circular(6),
                     placeImageSize: const ui.Size(20, 20),
-                    placehoderImage: e.contains(Colors.orange)
+                    placeholderImage: e.contains(Colors.orange)
                         ? _placeImage1
                         : _placeImage2),
               )

@@ -65,22 +65,23 @@ class ChartDimensionalityPainter extends BasePainter {
     _simensionBgCircleLines =
         bgSet.circleLines ?? [DimensionBgCircleLine.normal];
     if (selectDimensionIndex != null) {
-      selectDimensionIndex =
-          selectDimensionIndex!.clamp(0, dimensionalityDivisions.length - 1).toInt();
+      selectDimensionIndex = selectDimensionIndex!
+          .clamp(0, dimensionalityDivisions.length - 1)
+          .toInt();
     }
   }
 
   /// 初始化角度
   void _initlizeData(Size size) {
-    var startX = baseBean.basePadding.left;
-    var endX = size.width - baseBean.basePadding.right;
-    var endY = baseBean.basePadding.top;
-    var startY = size.height - endY - baseBean.basePadding.bottom;
+    final startX = baseBean.basePadding.left;
+    final endX = size.width - baseBean.basePadding.right;
+    final endY = baseBean.basePadding.top;
+    final startY = size.height - endY - baseBean.basePadding.bottom;
     _centerX = startX + (endX - startX) / 2;
     _centerY = endY + (startY - endY) / 2;
-    var xR = endX - _centerX;
-    var yR = startY - _centerY;
-    var tempCenterR = min(xR, yR);
+    final xR = endX - _centerX;
+    final yR = startY - _centerY;
+    final tempCenterR = min(xR, yR);
     _centerR = tempCenterR;
     if (centerR != null && centerR! < tempCenterR) {
       _centerR = centerR!;
@@ -93,17 +94,17 @@ class ChartDimensionalityPainter extends BasePainter {
     _cellModel = <DimensionabilityTouchBackModel>[];
 
     //基础经度网状绘制
-    var speaceIndex = _centerR / _simensionBgCircleLines.length;
-    var basePaint = Paint()
+    final speaceIndex = _centerR / _simensionBgCircleLines.length;
+    final basePaint = Paint()
       ..style = PaintingStyle.stroke
       ..isAntiAlias = true;
     for (var i = 0; i < _simensionBgCircleLines.length; i++) {
-      var tempModel = _simensionBgCircleLines[i];
-      var tempLength = _centerR - speaceIndex * i;
+      final tempModel = _simensionBgCircleLines[i];
+      final tempLength = _centerR - speaceIndex * i;
       basePaint
         ..strokeWidth = tempModel.lineWidth
         ..color = tempModel.lineColor;
-      var baseLinePath = Path();
+      final baseLinePath = Path();
       if (bgSet.isCircle) {
         baseLinePath.addArc(
             Rect.fromCenter(
@@ -115,13 +116,13 @@ class ChartDimensionalityPainter extends BasePainter {
       } else {
         late Point firstPoint;
         for (var j = 0; j < dimensionalityDivisions.length; j++) {
-          var tempPoint =
+          final tempPoint =
               _getBaseCenterLengthAnglePoint(tempLength, _averageAngle * j);
           if (j == 0) {
             firstPoint = Point(tempPoint.x, tempPoint.y);
             baseLinePath.moveTo(tempPoint.x.toDouble(), tempPoint.y.toDouble());
           } else {
-            baseLinePath..lineTo(tempPoint.x.toDouble(), tempPoint.y.toDouble());
+            baseLinePath.lineTo(tempPoint.x.toDouble(), tempPoint.y.toDouble());
           }
         }
         baseLinePath
@@ -139,9 +140,9 @@ class ChartDimensionalityPainter extends BasePainter {
     }
 
     //是否需要绘制纬度的柱体（从中心到文字的线）
-    var needDimensionLine = bgSet.dimensionLineWidth > 0 &&
+    final needDimensionLine = bgSet.dimensionLineWidth > 0 &&
         bgSet.dimensionLineColor != Colors.transparent;
-    var dimensionLinePaint = Paint()
+    final dimensionLinePaint = Paint()
       ..strokeWidth = bgSet.dimensionLineWidth
       ..color = bgSet.dimensionLineColor
       ..style = PaintingStyle.stroke
@@ -149,7 +150,7 @@ class ChartDimensionalityPainter extends BasePainter {
     //角度线
     for (var j = 0; j < dimensionalityDivisions.length; j++) {
       //纬度文案绘制
-      var model = dimensionalityDivisions[j];
+      final model = dimensionalityDivisions[j];
       _createTextWithPara(
           model.tip,
           model.subTip,
@@ -162,7 +163,7 @@ class ChartDimensionalityPainter extends BasePainter {
           j);
       if (needDimensionLine) {
         //纬度柱体绘制(这里绘制防止受等级圈线条的遮挡)
-        var tempPoint =
+        final tempPoint =
             _getBaseCenterLengthAnglePoint(_centerR, _averageAngle * j);
         canvas.drawPath(
             Path()
@@ -197,8 +198,8 @@ class ChartDimensionalityPainter extends BasePainter {
       Canvas canvas,
       dynamic param,
       int index) {
-    var cellStyle = isSelect ? selectStyle : normalStyle;
-    var titleTp = TextPainter(
+    final cellStyle = isSelect ? selectStyle : normalStyle;
+    final titleTp = TextPainter(
         textAlign: TextAlign.center,
         ellipsis: '...',
         maxLines: 1,
@@ -215,10 +216,10 @@ class ChartDimensionalityPainter extends BasePainter {
               ),
         textDirection: TextDirection.ltr)
       ..layout();
-    var temPoint =
+    final temPoint =
         _getBaseCenterLengthAnglePoint(_centerR + bgSet.extensionRadius, angle);
-    var tempOffset = Offset(0, 0);
-    var sinAngle = sin(angle), cosAngle = cos(angle);
+    var tempOffset = const Offset(0, 0);
+    final sinAngle = sin(angle), cosAngle = cos(angle);
     //double的精度处理问题，这里给一定的伸缩范围
     if ((sinAngle * 100000000).floor() == 0) {
       if (cosAngle > 0) {
@@ -247,7 +248,7 @@ class ChartDimensionalityPainter extends BasePainter {
               titleTp.size.height / 2 -
               cellStyle.padding.vertical / 2);
     }
-    var subTitleTp = TextPainter(
+    final subTitleTp = TextPainter(
         textAlign: TextAlign.center,
         ellipsis: '...',
         maxLines: 1,
@@ -264,17 +265,17 @@ class ChartDimensionalityPainter extends BasePainter {
               ),
         textDirection: TextDirection.ltr)
       ..layout();
-    var space = cosAngle > 0
+    final space = cosAngle > 0
         ? -(cellStyle.tipSpace + subTitleTp.size.height)
         : (titleTp.size.height + cellStyle.tipSpace);
-    var addHeight = subTitleTp.size.height + cellStyle.tipSpace;
-    var paint = Paint()
+    final addHeight = subTitleTp.size.height + cellStyle.tipSpace;
+    final paint = Paint()
       ..isAntiAlias = true
       ..strokeWidth = 1
       ..strokeCap = StrokeCap.round
       ..color = cellStyle.backgroundColor
       ..style = PaintingStyle.fill;
-    var rrect = RRect.fromLTRBR(
+    final rrect = RRect.fromLTRBR(
         tempOffset.dx + cellStyle.offset.dx,
         tempOffset.dy - (cosAngle > 0 ? addHeight : 0) + cellStyle.offset.dy,
         tempOffset.dx +
@@ -320,36 +321,36 @@ class ChartDimensionalityPainter extends BasePainter {
   void _createPaintShadowPath(Canvas canvas, Size size) {
     var begainDy = divisionConst;
     for (var i = 0; i < dimensionalityTags.length; i++) {
-      var tempBean = dimensionalityTags[i];
-      var shadowPath = Path();
-      var pointArr = <DimensionCellContentModel>[];
+      final tempBean = dimensionalityTags[i];
+      final shadowPath = Path();
+      final pointArr = <DimensionCellContentModel>[];
       for (var j = 0; j < dimensionalityDivisions.length; j++) {
         var length = 0.0;
         //数据长度不足维度定义时，缺失部分按0补齐（先判空再取下标，避免越界）
-        var cellModel = j < tempBean.tagContents.length
+        final cellModel = j < tempBean.tagContents.length
             ? tempBean.tagContents[j]
             : DimensionCellModel();
         length = _centerR * cellModel.value.clamp(0.0, 1.0);
-        var point = _getBaseCenterLengthAnglePoint(length, _averageAngle * j);
+        final point = _getBaseCenterLengthAnglePoint(length, _averageAngle * j);
         pointArr.add(DimensionCellContentModel(point: point, model: cellModel));
         if (j == 0) {
           shadowPath.moveTo(point.x.toDouble(), point.y.toDouble());
         } else {
-          shadowPath..lineTo(point.x.toDouble(), point.y.toDouble());
+          shadowPath.lineTo(point.x.toDouble(), point.y.toDouble());
         }
       }
       shadowPath
-        ..lineTo(
-            pointArr.first.point.x.toDouble(), pointArr.first.point.y.toDouble())
+        ..lineTo(pointArr.first.point.x.toDouble(),
+            pointArr.first.point.y.toDouble())
         ..close();
-      var shadowPaint = Paint()
+      final shadowPaint = Paint()
         ..strokeWidth = 1
         ..color = tempBean.fillColor
         ..style = PaintingStyle.fill
         ..isAntiAlias = true;
       canvas.drawPath(shadowPath, shadowPaint);
       //绘制右上角标记(小弧边矩形+文字tag)
-      var tp = TextPainter(
+      final tp = TextPainter(
           textAlign: TextAlign.center,
           ellipsis: '...',
           maxLines: 1,
@@ -363,7 +364,7 @@ class ChartDimensionalityPainter extends BasePainter {
       begainDy += (tp.height + 7);
 
       //绘制线条
-      var linePaint = Paint()
+      final linePaint = Paint()
         ..strokeWidth = tempBean.lineWidth
         ..color = tempBean.lineColor
         ..style = PaintingStyle.stroke
@@ -378,7 +379,7 @@ class ChartDimensionalityPainter extends BasePainter {
           linePaint);
 
       //绘制纬度点
-      pointArr.forEach((element) {
+      for (final element in pointArr) {
         PainterTool.drawSpecialPoint(
             canvas,
             PointModel(
@@ -389,10 +390,10 @@ class ChartDimensionalityPainter extends BasePainter {
                     pointSize: element.model.pointSize,
                     pointRadius: element.model.pointRadius,
                     pointShaderColors: element.model.pointShaderColors,
-                    placehoderImage: element.model.placehoderImage,
+                    placeholderImage: element.model.placeholderImage,
                     placeImageSize: element.model.placeImageSize)),
             Offset.zero);
-      });
+      }
     }
   }
 
@@ -401,11 +402,11 @@ class ChartDimensionalityPainter extends BasePainter {
     tp.paint(canvas,
         Offset(size.width - tp.width - baseBean.basePadding.right, begainDy));
     //绘制标记小椭圆
-    var rightBegainCenterX =
+    final rightBegainCenterX =
         size.width - tp.width - baseBean.basePadding.right - 5;
-    var height = tempBean.tagTipHeight ?? 15;
-    var width = tempBean.tagTipWidth ?? 5;
-    var tipPath = Path()
+    final height = tempBean.tagTipHeight ?? 15;
+    final width = tempBean.tagTipWidth ?? 5;
+    final tipPath = Path()
       ..moveTo(rightBegainCenterX, begainDy + tp.height / 2 - height / 2)
       ..addArc(
           Rect.fromCircle(
@@ -436,7 +437,7 @@ class ChartDimensionalityPainter extends BasePainter {
     }
     DimensionabilityTouchBackModel? touchModel;
     for (var i = 0; i < _cellModel!.length; i++) {
-      var tempModel = _cellModel![i];
+      final tempModel = _cellModel![i];
       if (localPosition.dx >= tempModel.point.dx &&
           localPosition.dx <= (tempModel.point.dx + tempModel.size.width) &&
           localPosition.dy >= tempModel.point.dy &&

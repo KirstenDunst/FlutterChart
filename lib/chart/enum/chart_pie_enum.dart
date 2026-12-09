@@ -10,31 +10,31 @@
 //辅助性文案的显示类型
 enum AssistTextShowType {
   //不显示辅助型文案
-  None,
+  none,
   //只显示名称在图表中心
-  OnlyName,
+  onlyName,
   //只显示占比并显示在图标中心
-  OnlyPercentage,
+  onlyPercentage,
   //显示占比+名称并显示在图标中心
-  NamePercentage,
+  namePercentage,
 }
 
 //画圆开始的位置（均为顺时针方向画圆）
 enum ArrowBegainLocation {
   //顶端，y轴正方向开始
-  Top,
+  top,
   //x轴正方向开始
-  Right,
+  right,
   //y轴负方向开始
-  Bottom,
+  bottom,
   //x轴负方向开始
-  Left,
+  left,
 }
 
 //点的类型
 enum PointType {
   //矩形
-  Rectangle,
+  rectangle,
   //占位图
-  PlacehoderImage
+  placeholderImage
 }

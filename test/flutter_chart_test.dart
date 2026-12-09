@@ -65,8 +65,10 @@ void main() {
 
     test('维度图数据少于维度定义时按 0 补齐', () {
       final painter = ChartDimensionalityPainter(
-        dimensionalityDivisions: List.generate(5,
-            (index) => ChartBeanDimensionality(tip: [TipModel(title: '$index')])),
+        dimensionalityDivisions: List.generate(
+            5,
+            (index) =>
+                ChartBeanDimensionality(tip: [TipModel(title: '$index')])),
         dimensionalityTags: [
           DimensionalityBean(tagContents: [DimensionCellModel(value: 0.5)]),
         ],

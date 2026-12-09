@@ -9,13 +9,13 @@ import 'package:flutter_chart_csx/chart/base/base_painter.dart';
 /// 不同区域的显示文案位置枚举
 enum PieStyleType {
   //在图对应扇形区域中心箭头标签显示
-  InArrow,
+  inArrow,
   //区域的右下方同对应扇形颜色方块显示，文字在方块中显示
-  RightBottomSquareIn,
+  rightBottomSquareIn,
   //区域的右下方同对应扇形颜色方块显示，文字在方块左侧显示
-  RightBottomSquareLeft,
+  rightBottomSquareLeft,
   //区域的右下方同对应扇形颜色方块显示，文字在方块右侧显示
-  RightBottomSquareRight,
+  rightBottomSquareRight,
 }
 
 class ChartPiePainter extends BasePainter {
@@ -49,8 +49,8 @@ class ChartPiePainter extends BasePainter {
     this.centerR = 0,
     this.divisionWidth = 0,
     this.centerColor = defaultColor,
-    this.assistTextShowType = AssistTextShowType.None,
-    this.arrowBegainLocation = ArrowBegainLocation.Top,
+    this.assistTextShowType = AssistTextShowType.none,
+    this.arrowBegainLocation = ArrowBegainLocation.top,
     this.assistBGColor = defaultColor,
     this.decimalDigits = 0,
   });
@@ -83,9 +83,9 @@ class ChartPiePainter extends BasePainter {
 
     _centerX = _startX + (_endX - _startX) / 2;
     _centerY = _endY + (_startY - _endY) / 2;
-    var xR = _endX - _centerX;
-    var yR = _startY - _centerY;
-    var realR = xR.compareTo(yR) > 0 ? yR : xR;
+    final xR = _endX - _centerX;
+    final yR = _startY - _centerY;
+    final realR = xR.compareTo(yR) > 0 ? yR : xR;
 
     if (globalR == 0) {
       globalR = realR;
@@ -102,47 +102,47 @@ class ChartPiePainter extends BasePainter {
 
   /// 绘制圆饼
   void _drawPie(Canvas canvas) {
-    var paint = Paint()..isAntiAlias = true;
-    var rect =
+    final paint = Paint()..isAntiAlias = true;
+    final rect =
         Rect.fromCircle(center: Offset(_centerX, _centerY), radius: globalR);
-    var realAngle = value * 2 * pi; //当前动画值对应的总角度
+    final realAngle = value * 2 * pi; //当前动画值对应的总角度
     _initPieAngleValue();
     //绘制排序
     for (var i = 0; i < _pieBeans.length; i++) {
-      var bean = _pieBeans[i];
-      var targetAngle = bean.startAngle + bean.sweepAngle;
-      paint..color = bean.color;
+      final bean = _pieBeans[i];
+      final targetAngle = bean.startAngle + bean.sweepAngle;
+      paint.color = bean.color;
       if (targetAngle <= realAngle) {
         canvas.drawArc(rect, bean.startAngle, bean.sweepAngle, true, paint);
       } else if (bean.startAngle < realAngle) {
-        var sweepAngle = realAngle - bean.startAngle;
+        final sweepAngle = realAngle - bean.startAngle;
         canvas.drawArc(rect, bean.startAngle, sweepAngle, true, paint);
       }
       if (bean.assistText.isNotEmpty) {
-        var centerRedin = bean.startAngle + bean.sweepAngle / 2;
-        var centerSin = sin(centerRedin), centerCos = cos(centerRedin);
+        final centerRedin = bean.startAngle + bean.sweepAngle / 2;
+        final centerSin = sin(centerRedin), centerCos = cos(centerRedin);
         _drawPerRatio(canvas, bean.assistText, bean.assistTextStyle, centerSin,
             centerCos);
       }
     }
     //倒序输出，防止尖角遮挡
     for (var i = _redrawTopArr.length - 1; i >= 0; i--) {
-      var item = _redrawTopArr[i];
+      final item = _redrawTopArr[i];
       _redrewTopRow(
           canvas, item.rowTopPoint, item.rectTopLeftPoint, item.textPainter);
     }
     for (var i = _redrawLeftArr.length - 1; i >= 0; i--) {
-      var item = _redrawLeftArr[i];
+      final item = _redrawLeftArr[i];
       _redrewLeftRow(canvas, item.rowTopPoint, item.rectTopLeftPoint,
           item.textPainter, item.isAdjust);
     }
     for (var i = _redrawBottomArr.length - 1; i >= 0; i--) {
-      var item = _redrawBottomArr[i];
+      final item = _redrawBottomArr[i];
       _redrewBottomRow(
           canvas, item.rowTopPoint, item.rectTopLeftPoint, item.textPainter);
     }
     for (var i = _redrawRightArr.length - 1; i >= 0; i--) {
-      var item = _redrawRightArr[i];
+      final item = _redrawRightArr[i];
       _redrewRightRow(canvas, item.rowTopPoint, item.rectTopLeftPoint,
           item.textPainter, item.isAdjust);
     }
@@ -157,13 +157,13 @@ class ChartPiePainter extends BasePainter {
 
   /// 绘制间隔区间
   void _drawSpeaceRect(Canvas canvas, double angle) {
-    var speacePaint = Paint()
+    final speacePaint = Paint()
       ..color = centerColor
       ..style = PaintingStyle.fill
       ..strokeCap = StrokeCap.round
       ..strokeWidth = divisionWidth
       ..isAntiAlias = true;
-    var arcPoint =
+    final arcPoint =
         Point(_centerX + globalR * cos(angle), _centerY + globalR * sin(angle));
     canvas.drawLine(Offset(_centerX, _centerY), Offset(arcPoint.x, arcPoint.y),
         speacePaint);
@@ -171,7 +171,7 @@ class ChartPiePainter extends BasePainter {
 
   /// 绘制中心区域
   void _drawCenter(Canvas canvas) {
-    var paint = Paint()
+    final paint = Paint()
       ..color = centerColor
       ..style = PaintingStyle.fill
       ..strokeCap = StrokeCap.round
@@ -185,7 +185,7 @@ class ChartPiePainter extends BasePainter {
     var maxIndex = 0;
     var maxValue = chartBeans.first.value;
     for (var i = 1; i < chartBeans.length; i++) {
-      var bean = chartBeans[i];
+      final bean = chartBeans[i];
       if (maxValue < bean.value) {
         maxIndex = i;
         maxValue = bean.value;
@@ -194,12 +194,14 @@ class ChartPiePainter extends BasePainter {
     }
     //调整从最大的扇形开始画，避免首尾重叠内部一堆逻辑处理的问题出现。
     var residualAngle = 0.0;
-    var tempChartBeans = <ChartPieBean>[];
+    final tempChartBeans = <ChartPieBean>[];
     if (maxIndex == 0) {
       tempChartBeans.addAll(chartBeans);
     } else {
       tempChartBeans.addAll(chartBeans.getRange(0, maxIndex));
-      tempChartBeans.forEach((element) => residualAngle += element.value);
+      for (final element in tempChartBeans) {
+        residualAngle += element.value;
+      }
       tempChartBeans.insertAll(
           0, chartBeans.getRange(maxIndex, chartBeans.length));
     }
@@ -210,16 +212,16 @@ class ChartPiePainter extends BasePainter {
     }
     var startAngle = 0.0; // 扇形开始的角度 右侧
     switch (arrowBegainLocation) {
-      case ArrowBegainLocation.Top:
+      case ArrowBegainLocation.top:
         startAngle = -pi / 2;
         break;
-      case ArrowBegainLocation.Right:
+      case ArrowBegainLocation.right:
         startAngle = 0.0;
         break;
-      case ArrowBegainLocation.Bottom:
+      case ArrowBegainLocation.bottom:
         startAngle = -pi * 3 / 2;
         break;
-      case ArrowBegainLocation.Left:
+      case ArrowBegainLocation.left:
         startAngle = -pi;
         break;
     }
@@ -229,22 +231,22 @@ class ChartPiePainter extends BasePainter {
     }
     _pieBeans.clear();
     for (var bean in tempChartBeans) {
-      var pieBean = PieBean(
+      final pieBean = PieBean(
           value: bean.value,
           type: bean.type,
           color: bean.color,
           assistTextStyle: bean.assistTextStyle);
-      var rate = bean.value / total; //当前对象值所占比例
+      final rate = bean.value / total; //当前对象值所占比例
       pieBean.rate = rate;
       switch (assistTextShowType) {
-        case AssistTextShowType.OnlyName:
+        case AssistTextShowType.onlyName:
           pieBean.assistText = bean.type;
           break;
-        case AssistTextShowType.OnlyPercentage:
+        case AssistTextShowType.onlyPercentage:
           pieBean.assistText = (rate * 100).toStringAsFixed(decimalDigits);
           break;
-        case AssistTextShowType.NamePercentage:
-          var percentStr = (rate * 100).toStringAsFixed(decimalDigits);
+        case AssistTextShowType.namePercentage:
+          final percentStr = (rate * 100).toStringAsFixed(decimalDigits);
           pieBean.assistText = '$percentStr%${bean.type}';
           break;
         default:
@@ -272,7 +274,7 @@ class ChartPiePainter extends BasePainter {
   /// 初始绘制值初始化
   void _initPieAngleValue() {
     _lastTextFrame = Frame(x: 0, y: 0, width: 0, height: 0);
-    _lastRowDirection = RowDirection.Null;
+    _lastRowDirection = RowDirection.unset;
     _redrawTopArr = <RedrawModel>[];
     _redrawLeftArr = <RedrawModel>[];
     _redrawBottomArr = <RedrawModel>[];
@@ -282,32 +284,32 @@ class ChartPiePainter extends BasePainter {
   /// 绘制每一块扇形区域
   void _drawPerRatio(Canvas canvas, String? title, TextStyle? titleStyle,
       double centerSin, double centerCos) {
-    var tp = TextPainter(
+    final tp = TextPainter(
         textAlign: TextAlign.center,
         ellipsis: '...',
         maxLines: 1,
         text: TextSpan(text: title, style: titleStyle),
         textDirection: TextDirection.ltr)
       ..layout();
-    var assistTextWidth = tp.width + _speaseWidth;
-    var assistTextHeight = tp.height;
+    final assistTextWidth = tp.width + _speaseWidth;
+    final assistTextHeight = tp.height;
 
-    var rowYspeace = (globalR + 5) * centerSin;
-    var rowXspeace = (globalR + 5) * centerCos;
-    var rowPoint = Point(_centerX + rowXspeace, _centerY + rowYspeace);
+    final rowYspeace = (globalR + 5) * centerSin;
+    final rowXspeace = (globalR + 5) * centerCos;
+    final rowPoint = Point(_centerX + rowXspeace, _centerY + rowYspeace);
 
     //阴影框的左上角起始点
     Point<double> shadowLeftTopPoint;
     if (centerSin.abs() > centerCos.abs()) {
       //上下脚
-      var isTop = centerSin > 0;
+      final isTop = centerSin > 0;
       if (isTop) {
         //上角
         shadowLeftTopPoint =
             Point(rowPoint.x - assistTextWidth / 2, rowPoint.y + _rowHeiWidth);
-        if (![RowDirection.Bottom, RowDirection.Null]
+        if (![RowDirection.bottom, RowDirection.unset]
             .contains(_lastRowDirection)) {
-          if (_lastRowDirection == RowDirection.Top) {
+          if (_lastRowDirection == RowDirection.top) {
             if ((rowPoint.x + assistTextWidth / 2) > _lastTextFrame.minSpaceX) {
               //并排重叠
               shadowLeftTopPoint = Point(
@@ -320,24 +322,24 @@ class ChartPiePainter extends BasePainter {
           }
         }
         //同级横向是否存在与饼状图有冲突叠加，并计算安全的topleftpoint位置
-        var beforePoint = centerCos > 0
+        final beforePoint = centerCos > 0
             ? Point(shadowLeftTopPoint.x, shadowLeftTopPoint.y)
             : Point(
                 shadowLeftTopPoint.x + assistTextWidth, shadowLeftTopPoint.y);
-        var afterPoint = _pointToPointDistance(beforePoint);
+        final afterPoint = _pointToPointDistance(beforePoint);
         if (afterPoint.x != beforePoint.x || afterPoint.y != beforePoint.y) {
           shadowLeftTopPoint = Point(
               afterPoint.x - (centerCos > 0 ? 0 : assistTextWidth),
               afterPoint.y);
         }
-        _lastRowDirection = RowDirection.Top;
+        _lastRowDirection = RowDirection.top;
       } else {
         //下角
         shadowLeftTopPoint = Point(rowPoint.x - assistTextWidth / 2,
             rowPoint.y - _rowHeiWidth - assistTextHeight);
-        if (![RowDirection.Top, RowDirection.Null]
+        if (![RowDirection.top, RowDirection.unset]
             .contains(_lastRowDirection)) {
-          if (_lastRowDirection == RowDirection.Bottom) {
+          if (_lastRowDirection == RowDirection.bottom) {
             if ((rowPoint.x - assistTextWidth / 2) < _lastTextFrame.maxSpaceX) {
               //并排重叠
               shadowLeftTopPoint = Point(rowPoint.x - assistTextWidth / 2,
@@ -350,20 +352,20 @@ class ChartPiePainter extends BasePainter {
           }
         }
         //同级横向是否存在与饼状图有冲突叠加，并计算安全的topleftpoint位置
-        var beforePoint = centerCos > 0
+        final beforePoint = centerCos > 0
             ? Point(
                 shadowLeftTopPoint.x, shadowLeftTopPoint.y + assistTextHeight)
             : Point(shadowLeftTopPoint.x + assistTextWidth,
                 shadowLeftTopPoint.y + assistTextHeight);
-        var afterPoint = _pointToPointDistance(beforePoint);
+        final afterPoint = _pointToPointDistance(beforePoint);
         if (afterPoint.x != beforePoint.x || afterPoint.y != beforePoint.y) {
           shadowLeftTopPoint = Point(
               afterPoint.x - (centerCos > 0 ? 0 : assistTextWidth),
               afterPoint.y - assistTextHeight);
         }
-        _lastRowDirection = RowDirection.Bottom;
+        _lastRowDirection = RowDirection.bottom;
       }
-      if (_lastRowDirection != RowDirection.Null) {
+      if (_lastRowDirection != RowDirection.unset) {
         //忽略第一个绘制，最后的之后再把第一个点计算和最后一个是否重叠再绘制
         isTop
             ? _redrawTopArr.add(RedrawModel(
@@ -378,12 +380,12 @@ class ChartPiePainter extends BasePainter {
     } else {
       //左右脚
       var isAdject = false;
-      var isLeft = centerCos > 0;
+      final isLeft = centerCos > 0;
       if (isLeft) {
         //出左脚
         shadowLeftTopPoint =
             Point(rowPoint.x + _rowHeiWidth, rowPoint.y - assistTextHeight / 2);
-        if (![RowDirection.Right, RowDirection.Null]
+        if (![RowDirection.right, RowDirection.unset]
             .contains(_lastRowDirection)) {
           if ((rowPoint.y - assistTextHeight / 2) < _lastTextFrame.maxSpaceY) {
             //同级重叠、跨域重叠(左上)
@@ -392,12 +394,12 @@ class ChartPiePainter extends BasePainter {
             isAdject = true;
           }
         }
-        _lastRowDirection = RowDirection.Left;
+        _lastRowDirection = RowDirection.left;
       } else {
         //出右角
         shadowLeftTopPoint = Point(rowPoint.x - _rowHeiWidth - assistTextWidth,
             rowPoint.y - assistTextHeight / 2);
-        if (![RowDirection.Left, RowDirection.Null]
+        if (![RowDirection.left, RowDirection.unset]
             .contains(_lastRowDirection)) {
           if ((rowPoint.y + assistTextHeight / 2) > _lastTextFrame.minSpaceY) {
             //同级重叠、跨域重叠（右下）
@@ -407,9 +409,9 @@ class ChartPiePainter extends BasePainter {
             isAdject = true;
           }
         }
-        _lastRowDirection = RowDirection.Right;
+        _lastRowDirection = RowDirection.right;
       }
-      if (_lastRowDirection != RowDirection.Null) {
+      if (_lastRowDirection != RowDirection.unset) {
         //忽略第一个绘制，最后的之后再把第一个点计算和最后一个是否重叠再绘制
         isLeft
             ? _redrawLeftArr.add(RedrawModel(
@@ -434,11 +436,11 @@ class ChartPiePainter extends BasePainter {
   ///重绘底部文案
   void _redrewBottomRow(
       Canvas canvas, Point point, Point begainLeftTopPoint, TextPainter tp) {
-    var path = Path()..moveTo(point.x.toDouble(), point.y.toDouble());
-    var assistTextWidth = tp.width + _speaseWidth;
-    var assistTextHeight = tp.height;
+    final path = Path()..moveTo(point.x.toDouble(), point.y.toDouble());
+    final assistTextWidth = tp.width + _speaseWidth;
+    final assistTextHeight = tp.height;
     //尖角的底部宽度默认设置5，
-    var approachSpeace = 5;
+    const approachSpeace = 5;
     path
       ..lineTo(begainLeftTopPoint.x + assistTextWidth / 2 - approachSpeace / 2,
           begainLeftTopPoint.y + assistTextHeight)
@@ -463,11 +465,11 @@ class ChartPiePainter extends BasePainter {
   /// 重绘顶部文案
   void _redrewTopRow(
       Canvas canvas, Point point, Point begainLeftTopPoint, TextPainter tp) {
-    var path = Path()..moveTo(point.x.toDouble(), point.y.toDouble());
-    var assistTextWidth = tp.width + _speaseWidth;
-    var assistTextHeight = tp.height;
+    final path = Path()..moveTo(point.x.toDouble(), point.y.toDouble());
+    final assistTextWidth = tp.width + _speaseWidth;
+    final assistTextHeight = tp.height;
     //尖角的底部宽度默认设置5，
-    var approachSpeace = 5.0;
+    const approachSpeace = 5.0;
     path
       ..lineTo(begainLeftTopPoint.x + assistTextWidth / 2 - approachSpeace / 2,
           begainLeftTopPoint.y.toDouble())
@@ -492,11 +494,11 @@ class ChartPiePainter extends BasePainter {
   /// 重绘左侧文案
   void _redrewLeftRow(Canvas canvas, Point point, Point begainLeftTopPoint,
       TextPainter tp, bool isAdjust) {
-    var path = Path()..moveTo(point.x.toDouble(), point.y.toDouble());
-    var assistTextWidth = tp.width + _speaseWidth;
-    var assistTextHeight = tp.height;
+    final path = Path()..moveTo(point.x.toDouble(), point.y.toDouble());
+    final assistTextWidth = tp.width + _speaseWidth;
+    final assistTextHeight = tp.height;
     //尖角的底部宽度默认设置5，
-    var approachSpeace = isAdjust ? (tp.height / 2) : 5.0;
+    final approachSpeace = isAdjust ? (tp.height / 2) : 5.0;
     path
       ..lineTo(begainLeftTopPoint.x.toDouble(),
           begainLeftTopPoint.y + assistTextHeight / 2 - approachSpeace / 2)
@@ -521,11 +523,11 @@ class ChartPiePainter extends BasePainter {
   ///绘制所有右侧文案
   void _redrewRightRow(Canvas canvas, Point point, Point begainLeftTopPoint,
       TextPainter tp, bool isAdjust) {
-    var path = Path()..moveTo(point.x.toDouble(), point.y.toDouble());
-    var assistTextWidth = tp.width + _speaseWidth;
-    var assistTextHeight = tp.height;
+    final path = Path()..moveTo(point.x.toDouble(), point.y.toDouble());
+    final assistTextWidth = tp.width + _speaseWidth;
+    final assistTextHeight = tp.height;
     //尖角的底部宽度默认设置5，
-    var approachSpeace = isAdjust ? (tp.height / 2) : 5.0;
+    final approachSpeace = isAdjust ? (tp.height / 2) : 5.0;
     path
       ..lineTo(begainLeftTopPoint.x + assistTextWidth,
           begainLeftTopPoint.y + assistTextHeight / 2 - approachSpeace / 2)
@@ -550,10 +552,10 @@ class ChartPiePainter extends BasePainter {
 
   /// 计算可能存在和饼状区域有交集的点与圆心的距离，返回：处理后的点
   Point<double> _pointToPointDistance(Point<double> point) {
-    var xDistance = (point.x - _centerX);
-    var yDistance = (point.y - _centerY);
-    var quartXY = xDistance * xDistance + yDistance * yDistance;
-    var speaceWidth = sqrt(quartXY);
+    final xDistance = (point.x - _centerX);
+    final yDistance = (point.y - _centerY);
+    final quartXY = xDistance * xDistance + yDistance * yDistance;
+    final speaceWidth = sqrt(quartXY);
     if (speaceWidth >= globalR) {
       return point;
     } else {

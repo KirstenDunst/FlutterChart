@@ -53,7 +53,7 @@ class ChartLinePainter extends BasePainter {
       PainterTool.drawYIntervalSegmentation(
           canvas, ySectionBeans!, _startX, _endX, _startY, _endY);
     }
-    var models = _initPath();
+    final models = _initPath();
     _drawLine(canvas, models, size); //曲线或折线
     _drawTouchSpecialPointAndHitLine(canvas); //拖拽+点击的特殊点显示
     paintEnd?.call();
@@ -83,27 +83,28 @@ class ChartLinePainter extends BasePainter {
         CoordinateAxisModel(_fixedHeight, _fixedWidth,
             baseBean: baseBean,
             xDialValues: xDialValues ?? [],
-            xyCoordinate: XYCoordinate.All,
+            xyCoordinate: XYCoordinate.all,
             bothEndPitchX: bothEndPitchX));
   }
 
   /// 计算Path
   List<LineCanvasModel> _initPath() {
-    var _lineCanvasModels = <LineCanvasModel>[];
+    final lineCanvasModels = <LineCanvasModel>[];
     _lineTouchCellModels = <LineTouchCellModel>[];
     if (chartBeanSystems.isNotEmpty) {
       for (var i = 0; i < chartBeanSystems.length; i++) {
-        var item = chartBeanSystems[i];
-        var shaderModel = item.lineShader;
-        var shaderIsContentFill = item.lineShader?.shaderIsContentFill ?? true;
+        final item = chartBeanSystems[i];
+        final shaderModel = item.lineShader;
+        final shaderIsContentFill =
+            item.lineShader?.shaderIsContentFill ?? true;
         //基准线距离x轴的高度(yAdmissSecValue内部已处理 yMin==yMax 的除零)
-        var baseLineYHeight = shaderModel?.baseLineY == null
+        final baseLineYHeight = shaderModel?.baseLineY == null
             ? 0.0
             : ((shaderModel!.baseLineY!.clamp(baseBean.yMin, baseBean.yMax) -
                     baseBean.yMin) /
                 baseBean.yAdmissSecValue *
                 _fixedHeight);
-        var length = item.chartBeans.length;
+        final length = item.chartBeans.length;
         if (length == 0) {
           continue;
         }
@@ -112,26 +113,26 @@ class ChartLinePainter extends BasePainter {
         }
         double? preY, currentY;
         late double preX, currentX;
-        var paths = <Path>[],
+        final paths = <Path>[],
             shadowTopPaths = <Path>[],
             shadowBottomPaths = <Path>[];
-        var pointModels = <LinePointModel>[];
+        final pointModels = <LinePointModel>[];
         Offset? lastPoint, lastlastPoint;
-        var widthEnable = (_fixedWidth - 2 * bothEndPitchX); //两个点之间的x方向距离
-        var _path = Path(), _shadowTopPath = Path(), _shadowBottomPath = Path();
+        final widthEnable = (_fixedWidth - 2 * bothEndPitchX); //两个点之间的x方向距离
+        var path = Path(), shadowTopPath = Path(), shadowBottomPath = Path();
         //渐变上层最大值点距离顶部最小距离
-        var _shadowTopSpaceMin =
+        var shadowTopSpaceMin =
             shaderIsContentFill ? 0.0 : (_fixedHeight - baseLineYHeight);
         //渐变下层最小值点距离x轴最小距离
-        var _shadowBottomSpaceMin = shaderIsContentFill ? 0.0 : baseLineYHeight;
+        var shadowBottomSpaceMin = shaderIsContentFill ? 0.0 : baseLineYHeight;
         //顶部曲线向下封
-        var _shadowTopStartPoint = Point(_startX, _startY);
+        var shadowTopStartPoint = Point(_startX, _startY);
         //底部曲线向上封
-        var _shadowBottomStartPoint = Point(_startX, _endY);
+        var shadowBottomStartPoint = Point(_startX, _endY);
         var hasLine = false;
         for (var j = 0; j < length; j++) {
-          var cellBean = item.chartBeans[j];
-          var pointIsSpecial = cellBean.yShowText.isNotEmpty ||
+          final cellBean = item.chartBeans[j];
+          final pointIsSpecial = cellBean.yShowText.isNotEmpty ||
               cellBean.cellPointSet != CellPointSet.normal;
           currentX = _startX +
               bothEndPitchX +
@@ -145,22 +146,22 @@ class ChartLinePainter extends BasePainter {
             }
             if (hasLine == true) {
               //去除开始就是null的一系列点设置,这些对_shadowPath无意义，但是pointModels还有一种加锁状态是需要cellBean.y == null来判断的，故写在这里
-              _shadowTopPath
+              shadowTopPath
                 ..lineTo(preX, _startY)
-                ..lineTo(_shadowTopStartPoint.x.toDouble(),
-                    _shadowTopStartPoint.y.toDouble())
+                ..lineTo(shadowTopStartPoint.x.toDouble(),
+                    shadowTopStartPoint.y.toDouble())
                 ..close();
-              shadowTopPaths.add(_shadowTopPath);
-              _shadowBottomPath
+              shadowTopPaths.add(shadowTopPath);
+              shadowBottomPath
                 ..lineTo(preX, _endY)
-                ..lineTo(_shadowBottomStartPoint.x.toDouble(),
-                    _shadowBottomStartPoint.y.toDouble())
+                ..lineTo(shadowBottomStartPoint.x.toDouble(),
+                    shadowBottomStartPoint.y.toDouble())
                 ..close();
-              shadowBottomPaths.add(_shadowBottomPath);
-              _shadowTopPath = Path();
-              _shadowBottomPath = Path();
-              paths.add(_path);
-              _path = Path();
+              shadowBottomPaths.add(shadowBottomPath);
+              shadowTopPath = Path();
+              shadowBottomPath = Path();
+              paths.add(path);
+              path = Path();
               hasLine = false;
             }
             preX = currentX;
@@ -209,50 +210,50 @@ class ChartLinePainter extends BasePainter {
                 x: currentX, y: currentY, cellPointSet: item.alonePointSet));
           }
           if (j == 0 || (j > 0 && item.chartBeans[j - 1].y == null)) {
-            _path.moveTo(currentX, currentY);
-            _shadowTopStartPoint = Point(currentX, _startY);
-            _shadowTopPath
+            path.moveTo(currentX, currentY);
+            shadowTopStartPoint = Point(currentX, _startY);
+            shadowTopPath
               ..moveTo(currentX, _startY)
               ..lineTo(currentX, currentY);
-            _shadowBottomStartPoint = Point(currentX, _endY);
-            _shadowBottomPath
+            shadowBottomStartPoint = Point(currentX, _endY);
+            shadowBottomPath
               ..moveTo(currentX, _endY)
               ..lineTo(currentX, currentY);
             hasLine = true;
           } else {
             if (item.isCurve) {
-              var x1 = (preX + currentX) / 2;
-              var y1 = preY!;
-              var x2 = (preX + currentX) / 2;
-              var y2 = currentY;
-              var x3 = currentX;
-              var y3 = currentY;
-              _path.cubicTo(x1, y1, x2, y2, x3, y3);
-              _shadowTopPath.cubicTo(x1, y1, x2, y2, x3, y3);
-              _shadowBottomPath.cubicTo(x1, y1, x2, y2, x3, y3);
+              final x1 = (preX + currentX) / 2;
+              final y1 = preY!;
+              final x2 = (preX + currentX) / 2;
+              final y2 = currentY;
+              final x3 = currentX;
+              final y3 = currentY;
+              path.cubicTo(x1, y1, x2, y2, x3, y3);
+              shadowTopPath.cubicTo(x1, y1, x2, y2, x3, y3);
+              shadowBottomPath.cubicTo(x1, y1, x2, y2, x3, y3);
             } else {
-              _path.lineTo(currentX, currentY);
-              _shadowTopPath.lineTo(currentX, currentY);
-              _shadowBottomPath.lineTo(currentX, currentY);
+              path.lineTo(currentX, currentY);
+              shadowTopPath.lineTo(currentX, currentY);
+              shadowBottomPath.lineTo(currentX, currentY);
             }
           }
           if ((_startY - currentY) > baseLineYHeight) {
-            _shadowTopSpaceMin = min(_shadowTopSpaceMin, (currentY - _endY));
+            shadowTopSpaceMin = min(shadowTopSpaceMin, (currentY - _endY));
           } else {
-            _shadowBottomSpaceMin =
-                min(_shadowBottomSpaceMin, (_startY - currentY));
+            shadowBottomSpaceMin =
+                min(shadowBottomSpaceMin, (_startY - currentY));
           }
 
           if (j == length - 1) {
-            _shadowTopPath
+            shadowTopPath
               ..lineTo(currentX, _startY)
-              ..lineTo(_shadowTopStartPoint.x.toDouble(),
-                  _shadowTopStartPoint.y.toDouble())
+              ..lineTo(shadowTopStartPoint.x.toDouble(),
+                  shadowTopStartPoint.y.toDouble())
               ..close();
-            _shadowBottomPath
+            shadowBottomPath
               ..lineTo(currentX, _endY)
-              ..lineTo(_shadowBottomStartPoint.x.toDouble(),
-                  _shadowBottomStartPoint.y.toDouble())
+              ..lineTo(shadowBottomStartPoint.x.toDouble(),
+                  shadowBottomStartPoint.y.toDouble())
               ..close();
           }
           preX = currentX;
@@ -260,11 +261,11 @@ class ChartLinePainter extends BasePainter {
           lastlastPoint = lastPoint;
           lastPoint = Offset(currentX, currentY);
         }
-        paths.add(_path);
-        shadowTopPaths.add(_shadowTopPath);
-        shadowBottomPaths.add(_shadowBottomPath);
+        paths.add(path);
+        shadowTopPaths.add(shadowTopPath);
+        shadowBottomPaths.add(shadowBottomPath);
 
-        var lineModel = LineCanvasModel(
+        final lineModel = LineCanvasModel(
             paths: paths,
             pathColor: item.lineColor,
             dashArray: item.dashArray,
@@ -275,7 +276,7 @@ class ChartLinePainter extends BasePainter {
                 : LineShadowModel(
                     shadowPaths: shadowTopPaths,
                     linearGradient: item.lineShader!.baseLineTopGradient,
-                    shadowTopHeight: _endY + _shadowTopSpaceMin,
+                    shadowTopHeight: _endY + shadowTopSpaceMin,
                     shadowBottomHeight: _startY - baseLineYHeight),
             baseLineBottomShadow: shadowBottomPaths.isEmpty ||
                     item.lineShader == null ||
@@ -285,12 +286,12 @@ class ChartLinePainter extends BasePainter {
                     shadowPaths: shadowBottomPaths,
                     linearGradient: item.lineShader!.baseLineBottomGradient!,
                     shadowTopHeight: _startY - baseLineYHeight,
-                    shadowBottomHeight: _startY - _shadowBottomSpaceMin),
+                    shadowBottomHeight: _startY - shadowBottomSpaceMin),
             points: pointModels);
-        _lineCanvasModels.add(lineModel);
+        lineCanvasModels.add(lineModel);
       }
     }
-    return _lineCanvasModels;
+    return lineCanvasModels;
   }
 
   //点模型
@@ -309,7 +310,7 @@ class ChartLinePainter extends BasePainter {
   /// 曲线或折线
   void _drawLine(
       Canvas canvas, List<LineCanvasModel> lineCanvasModels, Size size) {
-    lineCanvasModels.forEach((lineElement) {
+    for (final lineElement in lineCanvasModels) {
       //阴影区域
       if (lineElement.baseLineTopShadow != null) {
         canvas.save();
@@ -321,8 +322,9 @@ class ChartLinePainter extends BasePainter {
           ..lineTo(_startX, lineElement.baseLineTopShadow!.shadowBottomHeight)
           ..lineTo(_startX, lineElement.baseLineTopShadow!.shadowTopHeight)
           ..close());
-        lineElement.baseLineTopShadow!.shadowPaths.forEach((shadowPathElement) {
-          var shader = LinearGradient(
+        for (final shadowPathElement
+            in lineElement.baseLineTopShadow!.shadowPaths) {
+          final shader = LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   tileMode: TileMode.clamp,
@@ -335,14 +337,13 @@ class ChartLinePainter extends BasePainter {
                   lineElement.baseLineTopShadow!.shadowTopHeight,
                   _fixedWidth,
                   lineElement.baseLineTopShadow!.shadowHeigth));
-          canvas
-            ..drawPath(
-                shadowPathElement,
-                Paint()
-                  ..shader = shader
-                  ..isAntiAlias = true
-                  ..style = PaintingStyle.fill);
-        });
+          canvas.drawPath(
+              shadowPathElement,
+              Paint()
+                ..shader = shader
+                ..isAntiAlias = true
+                ..style = PaintingStyle.fill);
+        }
         canvas.restore();
       }
       if (lineElement.baseLineBottomShadow != null) {
@@ -357,9 +358,9 @@ class ChartLinePainter extends BasePainter {
           ..lineTo(_startX, lineElement.baseLineBottomShadow!.shadowTopHeight)
           ..close());
 
-        lineElement.baseLineBottomShadow!.shadowPaths
-            .forEach((shadowPathElement) {
-          var shader = LinearGradient(
+        for (final shadowPathElement
+            in lineElement.baseLineBottomShadow!.shadowPaths) {
+          final shader = LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   tileMode: TileMode.clamp,
@@ -372,20 +373,19 @@ class ChartLinePainter extends BasePainter {
                   lineElement.baseLineBottomShadow!.shadowTopHeight,
                   _fixedWidth,
                   lineElement.baseLineBottomShadow!.shadowHeigth));
-          canvas
-            ..drawPath(
-                shadowPathElement,
-                Paint()
-                  ..shader = shader
-                  ..isAntiAlias = true
-                  ..style = PaintingStyle.fill);
-        });
+          canvas.drawPath(
+              shadowPathElement,
+              Paint()
+                ..shader = shader
+                ..isAntiAlias = true
+                ..style = PaintingStyle.fill);
+        }
         canvas.restore();
       }
 
       //路径
-      lineElement.paths.forEach((pathElement) {
-        var pathPaint = Paint()
+      for (final pathElement in lineElement.paths) {
+        final pathPaint = Paint()
           ..isAntiAlias = true
           ..strokeWidth = lineElement.pathWidth
           ..strokeCap = StrokeCap.round
@@ -409,10 +409,10 @@ class ChartLinePainter extends BasePainter {
         } else {
           canvas.drawPath(pathElement, pathPaint);
         }
-      });
+      }
 
       for (var i = 0; i < lineElement.points.length; i++) {
-        var tempElement = lineElement.points[i];
+        final tempElement = lineElement.points[i];
         // 点绘制
         PainterTool.drawSpecialPointHintLine(
             canvas,
@@ -427,7 +427,7 @@ class ChartLinePainter extends BasePainter {
           continue;
         }
         //文字
-        var tpx = TextPainter(
+        final tpx = TextPainter(
             textAlign: TextAlign.center,
             ellipsis: '...',
             text:
@@ -440,7 +440,7 @@ class ChartLinePainter extends BasePainter {
               tempElement.y! - tempElement.pointToTextSpace - tpx.height),
         );
       }
-    });
+    }
   }
 
   //绘制特殊点
@@ -468,8 +468,7 @@ class ChartLinePainter extends BasePainter {
         localPosition.dy > _startY ||
         localPosition.dy < _endY) {
       //不在坐标轴内部的点击（needRefresh统一为false，避免未选中任何点时也触发外部回调/重绘）
-      return LineTouchBackModel(
-          needRefresh: false, startOffset: null);
+      return LineTouchBackModel(needRefresh: false, startOffset: null);
     }
     _lineTouchCellModels
         .sort((a, b) => a.begainPoint.dx.compareTo(b.begainPoint.dx));
@@ -478,8 +477,8 @@ class ChartLinePainter extends BasePainter {
       touchModel = _lineTouchCellModels.first;
     } else {
       for (var i = 0; i < _lineTouchCellModels.length - 1; i++) {
-        var currentX = _lineTouchCellModels[i].begainPoint.dx;
-        var nextX = _lineTouchCellModels[i + 1].begainPoint.dx;
+        final currentX = _lineTouchCellModels[i].begainPoint.dx;
+        final nextX = _lineTouchCellModels[i + 1].begainPoint.dx;
         if (i == 0 && localPosition.dx < currentX) {
           touchModel = _lineTouchCellModels.first;
           break;
@@ -489,7 +488,7 @@ class ChartLinePainter extends BasePainter {
           break;
         }
         if (localPosition.dx >= currentX && localPosition.dx < nextX) {
-          var speaceWidth = nextX - currentX;
+          final speaceWidth = nextX - currentX;
           if (localPosition.dx <= currentX + speaceWidth / 2) {
             touchModel = _lineTouchCellModels[i];
           } else {
@@ -510,7 +509,7 @@ class ChartLinePainter extends BasePainter {
   //外部根据tag获取点偏移信息
   TagSearchedModel? getDetailWithTag(String tag) {
     if (_tagPoints.containsKey(tag)) {
-      var tempModel = _tagPoints[tag]!;
+      final tempModel = _tagPoints[tag]!;
       return TagSearchedModel(
           xyTopLeftOffset: Offset(_startX, _endY),
           pointOffset: tempModel.offset,

@@ -37,7 +37,7 @@ class ChartLineFocus extends StatefulWidget {
   final GestureScaleEndCallback? onScaleEnd;
 
   const ChartLineFocus({
-    Key? key,
+    super.key,
     required this.size,
     required this.focusChartBeans,
     this.backgroundColor,
@@ -52,7 +52,7 @@ class ChartLineFocus extends StatefulWidget {
     this.onScaleStart,
     this.onScaleUpdate,
     this.onScaleEnd,
-  }) : super(key: key);
+  });
 
   @override
   ChartLineFocusState createState() => ChartLineFocusState();
@@ -91,14 +91,14 @@ class ChartLineFocusState extends State<ChartLineFocus>
     if (_painter == null) {
       return null;
     } else {
-      var result = _painter!.getDetailWithTag(tag);
+      final result = _painter!.getDetailWithTag(tag);
       return result;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    var painter = ChartLineFocusPainter(widget.focusChartBeans,
+    final painter = ChartLineFocusPainter(widget.focusChartBeans,
         xDialValues: widget.xDialValues,
         xSectionBeans: widget.xSectionBeans,
         ySectionBeans: widget.ySectionBeans,
@@ -156,7 +156,7 @@ class ChartLineFocusState extends State<ChartLineFocus>
   }
 
   void _dealTouchPoint(ChartLineFocusPainter painter, Offset touchOffset) {
-    var tempModel = painter.getNearbyPoint(touchOffset,
+    final tempModel = painter.getNearbyPoint(touchOffset,
         outsidePointClear: widget.touchSet?.outsidePointClear ?? true);
     if (tempModel.needRefresh &&
         (_lastTouchModel == null ||
