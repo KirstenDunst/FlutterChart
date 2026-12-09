@@ -1,1 +1,16 @@
-/.dart_tool
+# 构建与缓存产物
+/.dart_tool/
+/build/
+/example/build/
+/example/.dart_tool/
+
+# 系统 / 编辑器
+.DS_Store
+*.iml
+.idea/
+.vscode/
+
+# 平台工具生成
+**/Flutter/ephemeral/
+**/Pods/
+**/.symlinks/
