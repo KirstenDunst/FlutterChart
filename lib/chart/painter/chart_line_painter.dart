@@ -467,7 +467,11 @@ class ChartLinePainter extends BasePainter {
         localPosition.dx > _endX ||
         localPosition.dy > _startY ||
         localPosition.dy < _endY) {
-      //不在坐标轴内部的点击（needRefresh统一为false，避免未选中任何点时也触发外部回调/重绘）
+      //不在坐标轴内部的点击
+      //outsidePointClear为true时，通过回传空offset通知外部取消当前选中
+      if (outsidePointClear) {
+        return LineTouchBackModel(startOffset: null);
+      }
       return LineTouchBackModel(needRefresh: false, startOffset: null);
     }
     _lineTouchCellModels

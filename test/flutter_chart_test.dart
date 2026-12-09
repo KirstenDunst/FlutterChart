@@ -113,4 +113,45 @@ void main() {
       expect(() => _recordPaint(painter, size), returnsNormally);
     });
   });
+
+  group('坐标轴外点击的取消逻辑', () {
+    const size = Size(300, 200);
+    //绘制区之外的点位
+    const outside = Offset(-10, -10);
+
+    test('柱状图 defaultCancelTouchChoose 为 true 时回传 needRefresh 以通知外部取消', () {
+      final painter = ChartBarPainter([
+        ChartBarBeanX(beanXModels: [ChartBarBeanXCell(value: 10)]),
+      ])
+        ..baseBean = BaseBean(yDialValues: const [], yMin: 0, yMax: 100);
+      _recordPaint(painter, size);
+
+      final cancel = painter.getNearbyPoint(outside);
+      expect(cancel.needRefresh, isTrue);
+      expect(cancel.startOffset, isNull);
+
+      final keep = painter.getNearbyPoint(outside, defaultCancelTouchChoose: false);
+      expect(keep.needRefresh, isFalse);
+      expect(keep.startOffset, isNull);
+    });
+
+    test('折线图 outsidePointClear 为 true 时回传 needRefresh 以通知外部取消', () {
+      final painter = ChartLinePainter([
+        ChartBeanSystem(chartBeans: [
+          ChartLineBean(xPositionRetioy: 0, y: 10),
+          ChartLineBean(xPositionRetioy: 1, y: 20),
+        ])
+      ])
+        ..baseBean = BaseBean(yDialValues: const [], yMin: 0, yMax: 100);
+      _recordPaint(painter, size);
+
+      final cancel = painter.getNearbyPoint(outside);
+      expect(cancel.needRefresh, isTrue);
+      expect(cancel.startOffset, isNull);
+
+      final keep = painter.getNearbyPoint(outside, outsidePointClear: false);
+      expect(keep.needRefresh, isFalse);
+      expect(keep.startOffset, isNull);
+    });
+  });
 }
